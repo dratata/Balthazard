@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "Balthazard — Engel Oranı Hesaplama",
+  "short_name": "Balthazard",
+  "description": "Tanılardan veya TVE oranlarından birleşik engel oranı hesaplama.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fa",
+  "theme_color": "#245fd3",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}

@@ -4,8 +4,10 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Balthazard — Engel Oranı Hesaplama</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta name="description" content="Branş ve tanı seçerek Balthazard birleşik engel oranını hesaplayın, dönüşüm adımlarını inceleyin ve rapor hazırlayın.">
+<meta name="theme-color" content="#245fd3">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{
   /* neutrals */
@@ -510,38 +512,68 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
   .print-header .ph-meta{font-size:10px;color:#0f172a;margin-top:6px;font-weight:600;}
 }
 </style>
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
+<a class="skip-link no-print" href="#search">Tanı seçimine geç</a>
 
 <header>
-  <div class="hlogo">
-    <svg viewBox="0 0 20 20" fill="none">
-      <path d="M10 2v4M10 14v4M2 10h4M14 10h4" stroke="white" stroke-width="2" stroke-linecap="round"/>
-      <circle cx="10" cy="10" r="3" fill="white"/>
-    </svg>
-  </div>
+  <div class="hlogo" aria-hidden="true">b.</div>
   <div class="htitles">
-    <h1>Balthazard Engel Oranı Hesaplama</h1>
-    <p>Engelli Sağlık Kurulu · Hiyerarşik Dönüşümlü Birleştirme</p>
+    <h1>Balthazard</h1>
+    <p>Engel oranı hesaplama</p>
   </div>
-  <span class="hbadge no-print">T.C. 2022 Yönetmeliği</span>
+  <div class="header-actions no-print">
+    <button class="btn btn-o" onclick="openLibrary()" aria-label="Kayıtlar ve tanı setleri"><span class="wide-label">Kayıtlarım</span><span class="short-label">Kayıtlar</span></button>
+    <button class="btn btn-o" onclick="newReport()" aria-label="Yeni hesap"><span class="wide-label">Yeni hesap</span><span class="short-label">Yeni</span></button>
+    <button class="btn btn-o desktop-action" id="installBtn" hidden>Yükle</button>
+    <button class="btn btn-o desktop-action" onclick="triggerImport()">Rapor yükle</button>
+    <button class="btn btn-o" onclick="openScaleGlossary()" aria-label="Skala rehberi"><span class="wide-label">Skala rehberi</span><span class="short-label">Rehber</span></button>
+    <button class="btn btn-o" id="themeToggle" onclick="toggleTheme()" aria-label="Koyu temaya geç" title="Koyu temaya geç">◐</button>
+  </div>
 </header>
 
-<div class="wrap">
+<main class="wrap">
+  <div class="intro no-print">
+    <div>
+      <div class="eyebrow">KLİNİK HESAPLAMA ARACI</div>
+      <h2>Engel oranını hesaplayın.</h2>
+      <p>Tanıları seçin, birleşik engel oranını anında görün.</p>
+    </div>
+    <ol class="workflow" aria-label="Hesaplama adımları">
+      <li><span>1</span>Tanıları seçin</li>
+      <li><span>2</span>Sonucu inceleyin</li>
+      <li><span>3</span>Raporu hazırlayın</li>
+    </ol>
+  </div>
 
   <!-- Baskı rapor başlığı (sadece yazdırmada görünür) -->
   <div class="print-header" id="printHeader">
     <div class="ph-title" id="phTitle">Engelli Sağlık Kurulu — Balthazard Engel Oranı Raporu</div>
-    <div class="ph-sub">Hiyerarşik Dönüşümlü Birleştirme · T.C. 2022 Yönetmeliği</div>
+    <div class="ph-sub">Balthazard birleşik oran hesaplama dökümü</div>
     <div class="ph-meta" id="phMeta"></div>
   </div>
 
   <!-- Hasta Bilgileri -->
-  <div class="card">
-    <div class="ch">
-      <span class="ico ico-blue">👤</span>
-      Hasta Bilgileri
-    </div>
+  <div class="session-bar no-print">
+    <button id="sessionMode" type="button" onclick="openSessionSettings()" aria-haspopup="dialog">Otomatik kayıt açık</button>
+    <button type="button" onclick="openSessionSettings(true)">Oturumu bitir</button>
+    <span id="sessionNotice" role="status" hidden></span>
+  </div>
+  <dialog id="sessionDialog" aria-labelledby="sessionHeading" class="no-print">
+    <h2 id="sessionHeading"></h2>
+    <p id="sessionHelp"></p>
+    <p>Kayıtlarım arşivi ve indirdiğiniz dosyalar korunur. Ortak bilgisayarda arşivdeki kayıtları ayrıca kontrol edin.</p>
+    <p id="sessionError" class="field-error" role="alert"></p>
+    <div><button class="btn btn-o" autofocus onclick="document.getElementById('sessionDialog').close()">Vazgeç</button>
+    <button class="btn btn-p" id="sessionConfirm" onclick="confirmSessionAction()"></button></div>
+  </dialog>
+  <details class="card patient-card" id="patientDetails">
+    <summary class="patient-summary">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-3a7 7 0 0114 0v3"/></svg>
+      <strong>Hasta ve rapor bilgileri <span class="optional">İsteğe bağlı</span></strong>
+      <span class="patient-caption" id="patientCaption">Rapor hazırlarken ekleyebilirsiniz</span>
+    </summary>
     <div class="cb">
       <div class="pgrid">
         <div class="fg"><label>Ad Soyad</label><input id="pName" type="text" placeholder="Hasta adı soyadı"/></div>
@@ -558,17 +590,18 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
         <div class="fg"><label>Uzman Hekim</label><input id="pDoc" type="text" placeholder="Dr. Ad Soyad"/></div>
         <div class="fg"><label>Uzmanlık Dalı</label><input id="pSpec" type="text" placeholder="Uzmanlık"/></div>
       </div>
+      <p class="privacy-note"><button class="text-button" onclick="clearPatientInfo()" style="margin:0;padding:0;min-height:24px">Bu hesaptaki hasta bilgilerini silin</button>. Notlar, serbest açıklamalar ve geri alma geçmişi de silinir. Tanılar ve oranlar korunur. Arşiv kayıtlarını Kayıtlarım bölümünden ayrıca silebilirsiniz.</p>
     </div>
-  </div>
+  </details>
 
   <!-- MOBİL PANEL SEKMELERİ -->
   <div class="mob-tabs no-print">
     <div class="mob-tabs-inner">
-      <button class="mob-tab-btn active" id="mobTabSec" onclick="mobSwitch('sec')">
-        🏥 Engel Seç
+      <button class="mob-tab-btn active" id="mobTabSec" onclick="mobSwitch('sec')" aria-pressed="true" aria-controls="mobPanelSec">
+        1. Tanı seçimi
       </button>
-      <button class="mob-tab-btn" id="mobTabSon" onclick="mobSwitch('son')">
-        📋 Seçili &amp; Sonuç <span class="mob-badge" id="mobBadge" style="display:none">0</span>
+      <button class="mob-tab-btn" id="mobTabSon" onclick="mobSwitch('son')" aria-pressed="false" aria-controls="mobPanelSon">
+        2. Sonuç <span class="mob-badge" id="mobBadge" style="display:none">0</span>
       </button>
     </div>
   </div>
@@ -576,125 +609,167 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
   <div class="grid">
     <!-- SOL: Branş + Liste -->
     <div class="mob-panel mob-active" id="mobPanelSec">
-      <div class="card">
+      <div class="card chooser-card">
         <div class="ch">
-          <span class="ico ico-blue">🏥</span>
-          Branş ve Engel Seçimi
+          <span class="ico ico-blue" aria-hidden="true">1</span>
+          <div>Hesaba ekleyin<div class="chooser-caption">Tanı seçin veya bildiğiniz TVE oranlarını girin.</div></div>
           <span class="cbadge no-print" id="branchLabel">MSK</span>
         </div>
         <div class="cb">
-          <div class="btabs no-print" id="branchTabs"></div>
+          <div class="entry-tabs no-print" role="group" aria-label="Giriş yöntemi">
+            <button class="entry-tab active" id="catalogTab" aria-pressed="true" aria-controls="catalogEntry" onclick="switchEntryMode('catalog')">Tanıdan seç</button>
+            <button class="entry-tab" id="manualTab" aria-pressed="false" aria-controls="manualEntry" onclick="switchEntryMode('manual')">Oranları gir</button>
+          </div>
+          <section id="manualEntry" class="manual-entry no-print" hidden aria-labelledby="manualHeading">
+            <h3 id="manualHeading">Oranlar elinizde mi?</h3>
+            <p>Rapordaki tüm vücut engel (TVE) oranlarını doğrudan birleştirin.</p>
+            <form id="manualForm" onsubmit="event.preventDefault();addManualRates()">
+              <label for="manualRates">Oran veya oranlar (%)</label>
+              <input id="manualRates" oninput="previewManual()" type="text" inputmode="text" placeholder="Örn. 40; 20; 12,5" required autocomplete="off" aria-describedby="manualHint manualError">
+              <div class="manual-hint" id="manualHint">Oranları ; ile ayırın. Ondalık için virgül veya nokta kullanabilirsiniz.</div>
+              <label for="manualName">Açıklama <span class="optional">İsteğe bağlı</span></label>
+              <input id="manualName" type="text" maxlength="120" placeholder="Örn. Kurul raporundaki oranlar" autocomplete="off">
+              <label for="manualBranch">Branş <span class="optional">İsteğe bağlı</span></label>
+              <select id="manualBranch"><option value="">Belirtilmedi</option></select>
+              <div id="manualError" class="field-error" role="alert"></div>
+              <button class="btn btn-p" type="submit">Oranları hesaba ekle</button>
+              <output id="manualPreview" role="status"></output>
+            </form>
+            <div class="manual-example"><strong>Örnek</strong><span>%40 + %20 → Balthazard <b>%52</b></span><small>Oranlar düz toplanmaz; kalan kapasite üzerinden birleştirilir.</small></div>
+            <p class="manual-hint">Bölgesel oranları TVE'ye dönüştürmek için “Tanıdan seç” bölümünü kullanın. Aynı kaybı hem tanıdan hem manuel olarak eklemeyin.</p>
+          </section>
+          <section id="catalogEntry" aria-label="Tanı kataloğu">
+          <span class="field-caption no-print" id="branchCaption">Branş</span>
+          <div class="btabs no-print" id="branchTabs" role="group" aria-labelledby="branchCaption"></div>
+          <select class="mobile-branch-select no-print" id="mobileBranchSelect" aria-label="Branş seçin" onchange="switchBranch(this.value)"></select>
           <div id="hearingBtn" class="no-print" style="display:none;margin-bottom:10px">
             <button class="btn btn-o" style="width:100%;justify-content:center;gap:8px" onclick="openHearing()">
               🦻 İşitme Hesap Aracı (Tablo 1 &amp; 2)
             </button>
           </div>
-          <div class="swrap no-print">
+          <div class="search-tools no-print">
+          <div class="swrap">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6.5" cy="6.5" r="4"/><path d="M11 11l2.5 2.5" stroke-linecap="round"/></svg>
-            <input type="text" id="search" placeholder="Tanı veya engel adı ara…  (Ctrl+K)" oninput="onSearch(this)"/>
-            <button class="sclear" id="sclear" onclick="clearSearch()" title="Temizle">×</button>
+            <input type="search" id="search" aria-label="Tanı veya engel ara" placeholder="Tanı ara…" oninput="onSearch(this)" autocomplete="off" aria-controls="dlist"/>
+            <button class="sclear" id="sclear" onclick="clearSearch()" title="Aramayı temizle" aria-label="Aramayı temizle">×</button>
           </div>
-          <label class="allbranch-row no-print" id="allBranchRow" style="display:none">
-            <input type="checkbox" id="allBranch" onchange="renderList()"/>
+          <select class="category-filter" id="categoryFilter" aria-label="Tanı kategorisi" onchange="changeCategory()"><option value="">Tüm kategoriler</option></select>
+          </div>
+          <div class="filter-line no-print">
+          <label class="allbranch-row" id="allBranchRow">
+            <input type="checkbox" id="allBranch" checked onchange="changeCategory()"/>
             <span>Tüm branşlarda ara</span>
           </label>
-          <div class="dlist no-print" id="dlist"></div>
+          <label class="allbranch-row favorite-filter"><input type="checkbox" id="favoritesOnly" onchange="changeCategory()"><span>★ Favoriler</span></label>
+          <span class="list-status" id="listStatus" role="status"></span>
+          </div>
+          <div id="searchScope" class="search-scope no-print" hidden>
+            <label><input type="checkbox" id="namesOnly" onchange="changeCategory()"> Yalnızca tanı adında</label>
+            <button class="text-button" onclick="resetFilters()">Aramayı sıfırla</button>
+          </div>
+          <div class="dlist no-print" id="dlist" aria-label="Tanı listesi"></div>
+          </section>
         </div>
       </div>
     </div>
 
     <!-- SAĞ: Seçili + Sonuç -->
     <div class="mob-panel" id="mobPanelSon">
+      <div class="card result-card">
+        <div class="ch"><span class="ico ico-blue" aria-hidden="true">2</span>Hesaplama sonucu</div>
+        <div class="cb">
+          <div id="rbox" class="rbox empty"></div>
+          <span id="resultAnnouncement" class="sr-only" role="status" aria-atomic="true"></span>
+          <div class="age-control no-print">
+            <label><input type="checkbox" id="age65" onchange="setAgeAdjustment(this.checked)"><span>65 yaş ve üzeri için %10 Balthazard eki</span></label>
+            <p id="ageHint">Uygunsa işaretleyin; sonuca düz 10 puan eklenmez.</p>
+          </div>
+          <div class="comparison-tools no-print"><button class="text-button" id="compareBtn" onclick="saveComparison()" disabled>Bu sonucu karşılaştırmaya al</button></div>
+          <div id="comparisonPanel" class="comparison-panel no-print" hidden></div>
+          <details id="trial" class="trial no-print" hidden ontoggle="refreshTrial()">
+            <summary>Oran değişirse ne olur?</summary>
+            <label for="trialSkip">Hesap dışında bırak</label>
+            <select id="trialSkip" onchange="refreshTrial()"></select>
+            <label for="trialRates">Ek TVE oranları (%)</label>
+            <input id="trialRates" placeholder="Örn. 10 veya 10 + 5,5" autocomplete="off" oninput="refreshTrial()">
+            <output id="trialResult" aria-live="polite"></output>
+            <button type="button" class="text-button" onclick="resetTrial()">Denemeyi sıfırla</button>
+          </details>
+          <div class="result-actions no-print">
+            <button class="btn btn-p" id="printBtn" onclick="window.print()" disabled>Yazdır / PDF</button>
+            <button class="btn btn-o" id="copyBtn" onclick="copyResult()" disabled>Kopyala</button>
+          </div>
+          <p class="result-footnote">Nihai değerlendirme sağlık kuruluna aittir.</p>
+        </div>
+      </div>
       <div class="card">
         <div class="ch">
-          <span class="ico ico-green">✔</span>
-          Seçili Engeller
-          <span class="cbadge" id="selCount">0</span>
+          <div class="selected-heading">Seçilen tanılar <span class="cbadge" id="selCount">0</span>
+          <button class="text-button no-print" id="clearBtn" onclick="clearAll()">Temizle</button></div>
+        </div>
+        <div class="selection-history no-print">
+          <button class="btn btn-o" id="undoBtn" onclick="undo()" disabled title="Geri al (Ctrl+Z)">↶ Geri al</button>
+          <button class="btn btn-o" id="redoBtn" onclick="redo()" disabled title="Yinele (Ctrl+Y)">↷ Yinele</button>
         </div>
         <div class="cb">
           <div id="selPanel"><div class="selempty"><span class="selempty-ico">📋</span>Henüz engel seçilmedi.<br><span style="font-size:.75rem">Soldan tanı seçerek başlayın.</span></div></div>
         </div>
       </div>
 
-      <div id="warnBox" class="warn-box no-print" style="display:none"></div>
+      <div id="warnBox" class="warn-box" role="status" style="display:none"></div>
 
+      <details class="card disclosure-card method-card" id="methodDetails">
+      <summary class="disclosure-title">Hesaplama nasıl yapılıyor?</summary>
+      <div class="cb">
       <div class="finfo no-print">
         <strong>Dönüşüm zinciri:</strong> Her engel anatomik düzeyinde belirlenir; parmak→el→üst eks.→TVE, ayak→alt eks.→TVE zincirleriyle otomatik dönüştürülür.<br>
         <strong>Balthazard:</strong> <code>1−(1−E₁)(1−E₂)…(1−Eₙ)</code> — her yeni engel kalan sağlam kapasiteden hesaplanır.
       </div>
 
       <div class="card" id="stepsCard" style="display:none">
-        <div class="ch"><span class="ico ico-amber">📐</span>Balthazard Adımları</div>
+        <div class="ch"><span class="ico ico-amber">📐</span>Adım adım hesaplama</div>
         <div class="cb"><div class="fsteps" id="fsteps"></div></div>
-      </div>
-
-      <div class="card">
-        <div class="ch"><span class="ico ico-blue">📊</span>Sonuç</div>
-        <div class="cb">
-          <div id="rbox" class="rbox empty">
-            <div style="color:var(--ink4);font-size:.83rem;padding:16px 0;line-height:1.8">
-              <span style="font-size:1.8rem;display:block;margin-bottom:6px">🔢</span>
-              Engel seçildiğinde otomatik hesaplanır.
-            </div>
-          </div>
-        </div>
       </div>
 
       <div class="card" id="statsCard" style="display:none">
         <div class="ch"><span class="ico ico-green">📈</span>İstatistikler</div>
         <div class="cb"><div id="statsBody"></div></div>
       </div>
+      <p class="no-print" style="color:var(--ink3);margin-top:14px">Hesaplanan yüzde tek başına bağımlılık düzeyini veya hak sahipliğini belirlemez. <a href="https://www.aile.gov.tr/eyhgm/mevzuat/ulusal-mevzuat/yonetmelikler/eriskinler-icin-engellilik-degerlendirmesi-hakkinda-yonetmelik/" target="_blank" rel="noopener noreferrer">Yönetmeliği inceleyin ↗</a></p>
+      </div>
+      </details>
 
-      <div class="card notes-card" id="notesCard">
-        <div class="ch">
-          <span class="ico ico-blue">📝</span>Kurul Kararı / Açıklama
-          <span class="no-print" style="margin-left:auto;font-weight:500;font-size:.62rem;color:var(--ink4);text-transform:none;letter-spacing:0">rapora ve JSON'a eklenir</span>
-        </div>
+      <details class="card disclosure-card notes-card" id="notesCard">
+        <summary class="disclosure-title">Rapor notu / kurul açıklaması</summary>
+        <div class="print-only">Kurul Kararı / Açıklama</div>
         <div class="cb">
-          <textarea id="pNotes" class="notes-ta" placeholder="Kurulun kararı, gerekçe, ek tıbbi görüş, itiraz/istişare notları… (isteğe bağlı — yazdırma raporuna ve JSON çıktısına eklenir)"></textarea>
+          <label class="field-caption no-print" for="pNotes">Yazdırılan rapora ve indirilen dosyaya eklenir.</label>
+          <textarea id="pNotes" class="notes-ta" placeholder="Karar, gerekçe veya ek tıbbi görüş…"></textarea>
           <div class="notes-print" id="notesPrint"></div>
         </div>
-      </div>
+      </details>
 
-      <div class="brow no-print">
-        <button class="btn btn-p" onclick="window.print()">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/><path d="M5 11h6" stroke-linecap="round"/></svg>
-          Yazdır / PDF
-        </button>
-        <button class="btn btn-o" onclick="exportJSON()" title="JSON rapor indir">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v8M5 7l3 3 3-3" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 12v1a1 1 0 001 1h8a1 1 0 001-1v-1" stroke-linecap="round"/></svg>
-          Rapor İndir
-        </button>
-        <button class="btn btn-o" onclick="triggerImport()" title="Daha önce indirilen JSON raporu geri yükle">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 14V6M5 9l3-3 3 3" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 4V3a1 1 0 011-1h8a1 1 0 011 1v1" stroke-linecap="round"/></svg>
-          Rapor Yükle
-        </button>
-        <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importReport(this)">
-        <button class="btn btn-o" onclick="openScaleGlossary()" title="MSK/Nöroloji puanlamasında kullanılan standart skalaların (EDSS, ASIA, mRS, GOS, Hoehn-Yahr, House-Brackmann, MRC, KDS/CDR, SARA, Tablo 4.1-4.2c) tam kriterleri">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M8 11v-1.5c0-.5.3-.8.8-1.1.6-.4 1-.9 1-1.6a1.8 1.8 0 00-3.6-.2" stroke-linecap="round"/><circle cx="8" cy="13" r=".3" fill="currentColor"/></svg>
-          Skala Rehberi
-        </button>
-
-        <button class="btn btn-o" onclick="copyResult()">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="8" height="9" rx="1"/><path d="M3 11V3a1 1 0 011-1h7"/></svg>
-          Kopyala
-        </button>
-        <button class="btn btn-o" id="undoBtn" onclick="undo()" disabled title="Geri al (Ctrl+Z)">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7H10a3 3 0 110 6H7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 7L7 5M5 7l2 2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Geri Al
-        </button>
-        <button class="btn btn-o" id="redoBtn" onclick="redo()" disabled title="Yinele (Ctrl+Y)">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 7H6a3 3 0 100 6h3" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 7L9 5M11 7l-2 2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Yinele
-        </button>
-        <button class="btn btn-d" onclick="clearAll()">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h12M6 4V2h4v2M5 4l.5 9h5l.5-9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Temizle
-        </button>
+      <div class="report-tools no-print">
+        <button class="btn btn-o" id="exportBtn" onclick="exportJSON()" disabled>Raporu indir · JSON</button>
+        <button class="btn btn-o" onclick="triggerImport()">Rapor yükle</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden onchange="importReport(this)">
       </div>
+      <details class="card disclosure-card output-card no-print">
+        <summary class="disclosure-title">Çıktı ve kayıt seçenekleri</summary>
+        <div class="cb">
+          <label class="output-privacy"><input id="hideIdentity" type="checkbox" onchange="setOutputPrivacy(this.checked)"><span>Hasta bilgilerini ve serbest açıklamaları çıktılardan çıkar</span></label>
+          <p class="manual-hint">PDF, JSON, CSV ve kopyalanan metne uygulanır. Ekrandaki hasta bilgileri silinmez.</p>
+          <div class="extra-output-actions"><button id="csvBtn" class="btn btn-o" onclick="exportCSV()" disabled>Excel için CSV indir</button><button class="btn btn-o" onclick="openLibrary()">Hesabı cihazda sakla</button></div>
+        </div>
+      </details>
     </div>
   </div>
-</div>
+  <footer class="app-footer no-print">
+    <span id="catalogInfo"></span>
+    <span class="save-state" id="saveState" role="status">Seçimler bu tarayıcıda saklanır</span>
+  </footer>
+  <div class="offline-info no-print" id="connectionStatus" role="status" hidden></div>
+</main>
 
 <!-- ═══ MOBİL ALT SONUÇ ÇUBUĞU ═══ -->
 <div class="mob-result-bar no-print" id="mobResultBar" style="display:none">
@@ -703,7 +778,7 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
     <strong id="mobClsLabel">Engel oranı</strong>
     Balthazard birleşik
   </div>
-  <button class="mob-btn" onclick="mobSwitch('son')">Detay →</button>
+  <button class="mob-btn" onclick="mobSwitch(_mobActive==='son'?'sec':'son')">Sonucu gör →</button>
 </div>
 
 <!-- ═══ İŞİTME HESAP ARACI MODALİ ═══ -->
@@ -764,6 +839,33 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
   </div>
 </div>
 
+<div id="libraryModal" class="hmodal-overlay" style="display:none" onclick="if(event.target===this)closeLibrary()">
+  <div class="hmodal library-modal">
+    <div class="hmodal-head"><span>Kayıtlarım ve tanı setleri</span><button class="hmodal-close" onclick="closeLibrary()">×</button></div>
+    <div class="hmodal-body">
+      <p class="hmodal-note">Kayıtlar yalnızca bu tarayıcıda saklanır. Hasta bilgileri varsayılan olarak eklenmez; tarayıcı verileri silinirse kayıtlar da silinir. Kalıcı yedek için JSON dosyasını indirin.</p>
+      <form id="libraryForm" class="library-form" onsubmit="event.preventDefault();saveToLibrary()">
+        <label for="libraryTitle">Kayıt adı</label><input id="libraryTitle" maxlength="80" required placeholder="Örn. Kontrol hesabı veya üst ekstremite seti" autocomplete="off">
+        <div class="library-save-row"><div><label for="libraryKind">Ne saklansın?</label><select id="libraryKind" onchange="updateLibraryForm()"><option value="case">Mevcut hesap</option><option value="set">Tanı seti</option></select></div><button class="btn btn-p" id="librarySaveBtn" type="submit">Cihazda sakla</button></div>
+        <label class="output-privacy" id="libraryIdentityRow"><input id="libraryIdentity" type="checkbox"><span>Hasta bilgilerini, notları ve serbest açıklamaları da dahil et</span></label>
+        <p class="manual-hint" id="libraryKindHint">Varsayılan kayıtta hasta alanları, notlar ve manuel açıklamalar çıkarılır. Oranlar ve uygulanmış yaş eki korunur.</p>
+        <p class="field-error" id="libraryError" role="alert"></p>
+      </form>
+      <div class="library-search"><label for="librarySearch">Kayıtlarda ara</label><input id="librarySearch" type="search" placeholder="Kayıt veya set adı…" oninput="renderLibrary()" autocomplete="off"></div>
+      <div class="library-filters" role="group" aria-label="Kayıt türü">
+        <button type="button" data-kind="all" aria-pressed="true" onclick="filterLibrary(this)">Tümü</button>
+        <button type="button" data-kind="case" aria-pressed="false" onclick="filterLibrary(this)">Hesaplar</button>
+        <button type="button" data-kind="set" aria-pressed="false" onclick="filterLibrary(this)">Tanı setleri</button>
+      </div>
+      <div class="library-list" id="libraryList" aria-label="Cihazdaki kayıtlar"></div>
+      <p id="libraryStatus" class="manual-hint" role="status"></p>
+    </div>
+    <div class="hmodal-foot"><button class="btn btn-o" onclick="closeLibrary()">Kapat</button>
+      <button class="text-button" id="undoDeletion" hidden onclick="undoLibraryDeletion()">Son silmeyi geri al</button>
+    </div>
+  </div>
+</div>
+<script src="calculator.js"></script>
 <script>
 // ═══════════════════════════════════════════════════
 // DÖNÜŞÜM ZİNCİRLERİ
@@ -802,11 +904,11 @@ function findItem(id){
 
 function wpPct(rt, rp){
   const c=RC[rt]||RC.whole;
-  return Math.round(rp*c.steps[c.steps.length-1].f);
+  return rt === 'whole' ? rp : Math.round(rp*c.steps[c.steps.length-1].f);
 }
 function chainSteps(rt,rp){
   const c=RC[rt]||RC.whole;
-  return c.steps.map(s=>({l:s.l,p:Math.round(rp*s.f)}));
+  return c.steps.map(s=>({l:s.l,p:rt === 'whole' ? rp : Math.round(rp*s.f)}));
 }
 
 // ═══════════════════════════════════════════════════
@@ -3189,12 +3291,16 @@ let future = [];       // geri alınan durumlar (yinele için)
 const HISTORY_MAX = 60;
 let _suspendHistory = false;
 
-function snapshot(){ return JSON.parse(JSON.stringify(sel)); }
+function snapshot(includePatient = false){
+  const state = { sel:JSON.parse(JSON.stringify(sel)), options:{...calcOptions}, comparison:comparisonBaseline ? {...comparisonBaseline} : null };
+  if (includePatient) state.patient = Object.fromEntries(PATIENT_FIELDS.map(id => [id, document.getElementById(id).value]));
+  return state;
+}
 
 // Bir seçim değişikliğinden ÖNCE çağrılır: mevcut durumu yığına koyar.
-function pushHistory(){
+function pushHistory(includePatient = false){
   if (_suspendHistory) return;
-  history.push(snapshot());
+  history.push(snapshot(includePatient));
   if (history.length > HISTORY_MAX) history.shift();
   future = []; // yeni bir eylem redo zincirini bozar
   updateUndoRedoButtons();
@@ -3202,8 +3308,13 @@ function pushHistory(){
 
 function undo(){
   if (!history.length) { showToast('Geri alınacak işlem yok.'); return; }
-  future.push(snapshot());
-  sel = history.pop();
+  const previous = history.pop();
+  future.push(snapshot(Boolean(previous.patient)));
+  sel = previous.sel;
+  restoreCalculationOptions(previous.options);
+  comparisonBaseline = previous.comparison || null;
+  if (previous.patient) restorePatientFields(previous.patient);
+  syncNotesPrint();
   renderList(); renderSelPanel(); recalc(); saveSession();
   updateUndoRedoButtons();
   showToast('Geri alındı.', 'info', 1600);
@@ -3211,8 +3322,13 @@ function undo(){
 
 function redo(){
   if (!future.length) { showToast('Yinelenecek işlem yok.'); return; }
-  history.push(snapshot());
-  sel = future.pop();
+  const next = future.pop();
+  history.push(snapshot(Boolean(next.patient)));
+  sel = next.sel;
+  restoreCalculationOptions(next.options);
+  comparisonBaseline = next.comparison || null;
+  if (next.patient) restorePatientFields(next.patient);
+  syncNotesPrint();
   renderList(); renderSelPanel(); recalc(); saveSession();
   updateUndoRedoButtons();
   showToast('Yinelendi.', 'info', 1600);
@@ -3226,30 +3342,40 @@ function updateUndoRedoButtons(){
 }
 
 const LS_KEY = 'balthazard_session';
+const TEMP_KEY = 'balthazard_temporary';
+let temporaryMode = false;
 
 function saveSession() {
   try {
+    if (temporaryMode || localStorage.getItem(TEMP_KEY) === '1') {
+      temporaryMode = true;
+      updateSaveState();
+      return false;
+    }
     const pFields = ['pName','pTC','pDOB','pGender','pInst','pDate','pDoc','pSpec','pNotes'];
     const patient = {};
     pFields.forEach(id => { patient[id] = document.getElementById(id)?.value || ''; });
-    localStorage.setItem(LS_KEY, JSON.stringify({ sel, patient }));
-  } catch(e) {}
+    localStorage.setItem(LS_KEY, JSON.stringify({ sel, patient, options:calcOptions }));
+    updateSaveState();
+    return true;
+  } catch(e) { updateSaveState(true); return false; }
 }
 
 function loadSession() {
   try {
+    temporaryMode = localStorage.getItem(TEMP_KEY) === '1';
+    if (temporaryMode) {
+      localStorage.removeItem(LS_KEY);
+      updateSaveState();
+      return;
+    }
     const raw = localStorage.getItem(LS_KEY);
     if (!raw) return;
     const data = JSON.parse(raw);
-    if (data.sel) sel = data.sel;
-    if (data.patient) {
-      Object.entries(data.patient).forEach(([id, val]) => {
-        const el = document.getElementById(id);
-        if (el && val) el.value = val;
-      });
-      calcAge();
-    }
-  } catch(e) {}
+    if (data.sel) sel = validateSavedSelections(data.sel);
+    restoreCalculationOptions(data.options);
+    restorePatientFields(data.patient);
+  } catch(e) { updateSaveState(true); showToast('Önceki oturum okunamadı. Rapor dosyanızı yükleyebilirsiniz.', 'error'); }
   syncNotesPrint();
 }
 
@@ -3266,9 +3392,8 @@ function syncNotesPrint() {
 // INIT
 // ═══════════════════════════════════════════════════
 document.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('pDate').valueAsDate = new Date();
+  setLocalReportDate();
   loadSession();
-  applyBranchTheme(curBranch);
   renderBranchTabs();
   renderList();
   renderSelPanel();
@@ -3292,13 +3417,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Klavye kısayolları: Ctrl+K (ara), Ctrl+Z (geri al), Ctrl+Y / Ctrl+Shift+Z (yinele)
   document.addEventListener('keydown', e => {
+    if (document.getElementById('sessionDialog').open) return;
     const k = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && k === 'k') {
       e.preventDefault();
+      mobSwitch('sec');
+      switchEntryMode('catalog');
       document.getElementById('search').select();
       document.getElementById('search').focus();
       return;
     }
+    if (e.target.closest('input,textarea,select,[contenteditable="true"]') || document.querySelector('.hmodal-overlay[style*="display: flex"]')) return;
     if ((e.ctrlKey || e.metaKey) && k === 'z' && !e.shiftKey) {
       e.preventDefault(); undo(); return;
     }
@@ -3360,8 +3489,9 @@ function updatePrintHeader(){
   const pv = id => document.getElementById(id)?.value || '';
   const meta = document.getElementById('phMeta');
   if (!meta) return;
+  if (isPrivatePrint()) { meta.textContent = 'Hasta bilgileri ve serbest açıklamalar çıkarılmış hesaplama dökümü'; return; }
   const inst = pv('pInst');
-  const date = pv('pDate') || new Date().toISOString().slice(0,10);
+  const date = pv('pDate') || 'Belirtilmedi';
   const name = pv('pName');
   const parts = [];
   if (inst) parts.push(inst);
@@ -3379,56 +3509,32 @@ function branchSelCount(branchId) {
 }
 
 function renderBranchTabs() {
+  const focusedId = document.activeElement?.id;
   document.getElementById('branchTabs').innerHTML = BRANCHES.map(b => {
     const isActive = b.id === curBranch;
     const cnt = branchSelCount(b.id);
-    const style = isActive
-      ? `background:${b.color};border-color:${b.color};`
-      : '';
-    return `<button class="btab ${isActive?'active':''}" style="${style}" onclick="switchBranch('${b.id}')">
+    return `<button class="btab ${isActive?'active':''}" id="branch_${b.id}" aria-pressed="${isActive}" onclick="switchBranch('${b.id}')">
        <span class="dot" style="background:${isActive?'rgba(255,255,255,.8)':b.color}"></span>${b.label}${cnt>0?`<span class="bcnt">${cnt}</span>`:''}
      </button>`;
   }).join('');
   document.getElementById('branchLabel').textContent =
     BRANCHES.find(b=>b.id===curBranch)?.label||'';
+  const mobileSelect = document.getElementById('mobileBranchSelect');
+  mobileSelect.innerHTML = BRANCHES.map(b => `<option value="${b.id}">${b.label}${branchSelCount(b.id) ? ` (${branchSelCount(b.id)} seçili)` : ''}</option>`).join('');
+  mobileSelect.value = curBranch;
+  if (focusedId?.startsWith('branch_')) document.getElementById(focusedId)?.focus({preventScroll:true});
 }
 function switchBranch(id){
   curBranch=id;
-  document.getElementById('search').value='';
-  const cl = document.getElementById('sclear');
-  if (cl) cl.style.display = 'none';
-  const abRow = document.getElementById('allBranchRow');
-  if (abRow) abRow.style.display = 'none';
-  const cb = document.getElementById('allBranch');
-  if (cb) cb.checked = false;
+  document.getElementById('dlist').scrollTop = 0;
+  if (document.getElementById('search').value.trim() || document.getElementById('favoritesOnly').checked) {
+    document.getElementById('allBranch').checked = false;
+  }
+  populateCategories();
   const hBtn = document.getElementById('hearingBtn');
   if (hBtn) hBtn.style.display = id === 'ent' ? 'block' : 'none';
-  applyBranchTheme(id);
   renderBranchTabs();
   renderList();
-}
-
-// ═══════════════════════════════════════════════════
-// BRANŞA ÖZEL RENK TEMASI — aktif branşın rengini --brand
-// CSS değişkenlerine yansıtır (liste, rozet, seçim vurgusu vb.)
-// ═══════════════════════════════════════════════════
-function mixHex(hex, target, amt) {
-  const h = hex.replace('#','');
-  const r1 = parseInt(h.slice(0,2),16), g1 = parseInt(h.slice(2,4),16), b1 = parseInt(h.slice(4,6),16);
-  const r2 = target===  '#fff' ? 255 : 0, g2 = r2, b2 = r2;
-  const mix = (a,b) => Math.round(a + (b-a)*amt);
-  const toHex = v => v.toString(16).padStart(2,'0');
-  return '#' + toHex(mix(r1,r2)) + toHex(mix(g1,g2)) + toHex(mix(b1,b2));
-}
-function applyBranchTheme(id) {
-  const b = BRANCHES.find(x=>x.id===id);
-  if (!b) return;
-  const root = document.documentElement.style;
-  root.setProperty('--brand', b.color);
-  root.setProperty('--brand-d', mixHex(b.color, '#000', .28));
-  root.setProperty('--brand-l', mixHex(b.color, '#fff', .25));
-  root.setProperty('--brand-bg', mixHex(b.color, '#fff', .94));
-  root.setProperty('--brand-ring', mixHex(b.color, '#fff', .72));
 }
 
 function catIcon(branchId, catName) {
@@ -3470,34 +3576,53 @@ function prettySub(text) {
 // ═══════════════════════════════════════════════════
 function onSearch(input) {
   const cl = document.getElementById('sclear');
-  const abRow = document.getElementById('allBranchRow');
   const hasQ = !!input.value;
   if (cl) cl.style.display = hasQ ? 'block' : 'none';
-  if (abRow) abRow.style.display = hasQ ? 'flex' : 'none';
-  if (!hasQ) {
-    const cb = document.getElementById('allBranch');
-    if (cb) cb.checked = false;
-  }
+  document.getElementById('dlist').scrollTop = 0;
   renderList();
 }
 function clearSearch() {
   const inp = document.getElementById('search');
   inp.value = '';
+  document.getElementById('dlist').scrollTop = 0;
   const cl = document.getElementById('sclear');
   if (cl) cl.style.display = 'none';
-  const abRow = document.getElementById('allBranchRow');
-  if (abRow) abRow.style.display = 'none';
-  const cb = document.getElementById('allBranch');
-  if (cb) cb.checked = false;
   inp.focus();
   renderList();
 }
 
 function highlight(text, q) {
   if (!q) return text;
-  const idx = text.toLowerCase().indexOf(q);
-  if (idx < 0) return text;
-  return text.slice(0,idx) + `<mark style="background:#fef08a;border-radius:2px;padding:0 1px">${text.slice(idx,idx+q.length)}</mark>` + text.slice(idx+q.length);
+  // Search only text nodes, leaving the clinical badges' HTML intact.
+  const template = document.createElement('template');
+  template.innerHTML = text;
+  const walker = document.createTreeWalker(template.content, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(node => {
+    const original = node.textContent;
+    const normalized = normalizeSearch(original);
+    const hits = [];
+    for (const term of q) {
+      const start = normalized.indexOf(term);
+      if (start >= 0) hits.push([start, start + term.length]);
+    }
+    if (!hits.length) return;
+    hits.sort((a,b) => a[0]-b[0] || b[1]-a[1]);
+    const fragment = document.createDocumentFragment();
+    let offset = 0;
+    for (const [start,end] of hits) {
+      if (start < offset) continue;
+      fragment.append(original.slice(offset,start));
+      const mark = document.createElement('mark');
+      mark.textContent = original.slice(start,end);
+      fragment.append(mark);
+      offset = end;
+    }
+    fragment.append(original.slice(offset));
+    node.replaceWith(fragment);
+  });
+  return template.innerHTML;
 }
 
 function buildItemHtml(it, q, branchId) {
@@ -3513,23 +3638,23 @@ function buildItemHtml(it, q, branchId) {
     html+=`
       <div class="ditem ${anySel?'sel':''}" id="row_${it.id}">
         <div class="dname">
-          <span class="dname-title">${nameHl}</span>
+          <span class="diagnosis-title-row"><span class="dname-title">${nameHl}</span>${favoriteButton(it)}</span>
           ${subHl?`<span class="dsub">${subHl}</span>`:''}
         </div>
         <span class="rbadge">${chain.title}</span>
         <span class="pctl bilat-pctl" onclick="event.stopPropagation()">
           <div class="bilat-row">
-            <button class="sidebtn ${selL?'active':''}" onclick="toggleItemSide('${it.id}','L','${branchId||curBranch}')">Sol</button>
-            <input type="number" min="0" max="100" value="${rpL}" id="pct_${it.id}_L"
+            <button class="sidebtn ${selL?'active':''}" id="side_${it.id}_L" aria-pressed="${selL}" aria-label="${escapeHTML(it.name)} · Sol" onclick="toggleItemSide('${it.id}','L','${branchId||curBranch}')">Sol</button>
+            <input type="number" min="0" max="100" step="0.01" value="${rpL}" id="pct_${it.id}_L"
               ${selL?'':'disabled'}
-              onchange="updateSideRp('${it.id}','L',this.value)"/>
+              aria-label="${escapeHTML(it.name)} · Sol oranı" onchange="updateSideRp('${it.id}','L',this.value)"/>
             <span class="psign">%</span>
           </div>
           <div class="bilat-row">
-            <button class="sidebtn ${selR?'active':''}" onclick="toggleItemSide('${it.id}','R','${branchId||curBranch}')">Sağ</button>
-            <input type="number" min="0" max="100" value="${rpR}" id="pct_${it.id}_R"
+            <button class="sidebtn ${selR?'active':''}" id="side_${it.id}_R" aria-pressed="${selR}" aria-label="${escapeHTML(it.name)} · Sağ" onclick="toggleItemSide('${it.id}','R','${branchId||curBranch}')">Sağ</button>
+            <input type="number" min="0" max="100" step="0.01" value="${rpR}" id="pct_${it.id}_R"
               ${selR?'':'disabled'}
-              onchange="updateSideRp('${it.id}','R',this.value)"/>
+              aria-label="${escapeHTML(it.name)} · Sağ oranı" onchange="updateSideRp('${it.id}','R',this.value)"/>
             <span class="psign">%</span>
           </div>
         </span>
@@ -3539,16 +3664,16 @@ function buildItemHtml(it, q, branchId) {
     const rp=isSel?sel[it.id].rp:it.rp;
     html+=`
       <div class="ditem ${isSel?'sel':''}" id="row_${it.id}" onclick="toggleItemWithBranch('${it.id}','${branchId||curBranch}')">
-        <input type="checkbox" ${isSel?'checked':''} onclick="event.stopPropagation();toggleItemWithBranch('${it.id}','${branchId||curBranch}')"/>
+        <input type="checkbox" id="check_${it.id}" aria-label="${escapeHTML(it.name)}" ${isSel?'checked':''} onclick="event.stopPropagation();toggleItemWithBranch('${it.id}','${branchId||curBranch}')"/>
         <div class="dname">
-          <span class="dname-title">${nameHl}</span>
+          <span class="diagnosis-title-row"><span class="dname-title">${nameHl}</span>${favoriteButton(it)}</span>
           ${subHl?`<span class="dsub">${subHl}</span>`:''}
         </div>
         <span class="rbadge">${chain.title}</span>
         <span class="pctl" onclick="event.stopPropagation()">
-          <input type="number" min="0" max="100" value="${rp}" id="pct_${it.id}"
+          <input type="number" min="0" max="100" step="0.01" value="${rp}" id="pct_${it.id}"
             ${isSel?'':'disabled'}
-            onchange="updateRp('${it.id}',this.value)"/>
+            aria-label="${escapeHTML(it.name)} · Engel oranı" onchange="updateRp('${it.id}',this.value)"/>
           <span class="psign">%</span>
         </span>
       </div>`;
@@ -3556,69 +3681,83 @@ function buildItemHtml(it, q, branchId) {
   return html;
 }
 
+const catalogSearchIndex = new WeakMap();
+function matchDiagnosis(item, category, terms) {
+  if (!terms.length) return 1;
+  if (!catalogSearchIndex.has(item)) {
+    const name = normalizeSearch(item.name);
+    catalogSearchIndex.set(item, { name, full: name + ' ' + normalizeSearch((item.sub || '') + ' ' + category) });
+  }
+  const {name, full} = catalogSearchIndex.get(item);
+  if (terms.every(term => name.includes(term))) return 1;
+  return terms.every(term => full.includes(term)) ? 2 : 0;
+}
+
 function renderList() {
-  kbdActiveIdx = -1; // liste yeniden çizildiğinde klavye odağını sıfırla
-  const q = document.getElementById('search').value.toLowerCase().trim();
-  const allMode = q && document.getElementById('allBranch')?.checked;
+  const focusedId = document.activeElement?.closest('#dlist') ? document.activeElement.id : null;
+  const list = document.getElementById('dlist');
+  const scroll = list.scrollTop;
+  kbdActiveIdx = -1;
+  const q = normalizeSearch(document.getElementById('search').value.trim());
+  const favoritesOnly = document.getElementById('favoritesOnly').checked;
+  const allMode = Boolean((q || favoritesOnly) && document.getElementById('allBranch').checked);
+  const filter = document.getElementById('categoryFilter');
+  filter.disabled = allMode;
   const searchBranches = allMode ? Object.keys(DATA) : [curBranch];
-  let html = '';
-  let any = false;
-  // Category jump bar data for current branch (no-search, single branch)
-  let jumpCats = [];
-
+  const terms = [...new Set(q.split(/\s+/).filter(Boolean))];
+  const namesOnly = document.getElementById('namesOnly');
+  if (!q) namesOnly.checked = false;
+  document.getElementById('searchScope').hidden = !q;
+  const groups = [[], [], []];
+  let html = '', total = 0;
   for (const branchId of searchBranches) {
-    const cats = DATA[branchId] || [];
-    let branchHtml = '';
-    let branchAny = false;
-    let catIdx = 0;
-    for (const cat of cats) {
-      const items = q ? cat.items.filter(i => i.name.toLowerCase().includes(q) || (i.sub||'').toLowerCase().includes(q)) : cat.items;
-      if (!items.length) continue;
-      branchAny = true;
-      any = true;
-      const isROM = cat.cat.includes('ROM') || cat.cat.includes('Tablo 1.4') || cat.cat.includes('Tablo 1.5') || cat.cat.includes('Tablo 1.6');
-      const isGait = cat.cat.includes('Yürüyüş Bozukluğu');
-      const selInCat = cat.items.filter(i => sel[i.id] || sel[i.id+'_L'] || sel[i.id+'_R']).length;
-      const catAnchor = 'cat-anchor-' + branchId + '-' + catIdx;
-      if (!allMode) jumpCats.push({label: cat.cat, anchor: catAnchor, sel: selInCat});
-      const icon = catIcon(branchId, cat.cat);
-      branchHtml += `<div class="cath" id="${catAnchor}">${icon?`<span class="cath-ico">${icon}</span>`:''}${cat.cat}<span class="cath-count">${items.length}</span>${selInCat>0?`<span class="cath-sel">${selInCat} seçili</span>`:''}${isROM?'<span class="cath-romtag">ARİTMETİK TOPLAM</span>':''}${isGait?'<span class="cath-romtag" style="color:#9a3412;background:#fff7ed;border-color:#fed7aa">TEK BAŞINA</span>':''}</div>`;
-      for (const it of items) {
-        branchHtml += buildItemHtml(it, q, branchId);
+    const branch = BRANCHES.find(b => b.id === branchId);
+    const sections = ['', '', ''];
+    (DATA[branchId] || []).forEach((cat, catIdx) => {
+      if (!allMode && filter.value !== '' && Number(filter.value) !== catIdx) return;
+      const matches = [[],[],[]];
+      for (const item of cat.items) {
+        if (favoritesOnly && !favorites.has(item.id)) continue;
+        const rank = matchDiagnosis(item, cat.cat, terms);
+        if (rank && !(rank === 2 && namesOnly.checked)) matches[rank].push(item);
       }
-      catIdx++;
-    }
-    if (branchAny && allMode) {
-      const b = BRANCHES.find(b=>b.id===branchId);
-      html += `<div class="bgroup" style="background:${b?.color||'#64748b'}">${b?.label||branchId}</div>${branchHtml}`;
-    } else {
-      html += branchHtml;
+      for (const rank of [1,2]) {
+        const items = matches[rank];
+        if (!items.length) continue;
+        total += items.length;
+        const isROM = cat.cat.includes('ROM') || cat.cat.includes('Tablo 1.4') || cat.cat.includes('Tablo 1.5') || cat.cat.includes('Tablo 1.6');
+        const isGait = cat.cat.includes('Yürüyüş Bozukluğu');
+        const selected = items.filter(item => sel[item.id] || sel[item.id+'_L'] || sel[item.id+'_R']).length;
+        let group = `<div class="cath" id="cat-anchor-${branchId}-${catIdx}-${rank}">${highlight(escapeHTML(cat.cat), terms.length ? terms : null)}<span class="cath-count">${items.length}</span>${selected ? `<span class="cath-sel">${selected} seçili</span>` : ''}${isROM ? '<span class="cath-romtag">ARİTMETİK TOPLAM</span>' : ''}${isGait ? '<span class="cath-romtag">TEK BAŞINA</span>' : ''}</div>`;
+        for (const item of items) group += buildItemHtml(item, terms.length ? terms : null, branchId);
+        sections[rank] += group;
+      }
+    });
+    for (const rank of [1,2]) {
+      if (!sections[rank]) continue;
+      const title = allMode ? `<div class="bgroup" style="background:${branch.color}">${branch.label}</div>` : '';
+      groups[rank].push(title + sections[rank]);
     }
   }
-  if (!any) html = `<div class="nores">🔍 "<strong>${q}</strong>" için sonuç bulunamadı.</div>`;
-
-  // Prepend category jump bar when there are many categories and no search
-  let jumpBar = '';
-  if (!q && jumpCats.length >= 8) {
-    jumpBar = '<div class="catjump-bar no-print" id="catJumpBar">' +
-      jumpCats.map(c => `<button class="catjump-btn${c.sel?' has-sel':''}" onclick="jumpToCat('${c.anchor}')">${c.label.replace(/ –.*$/,'').replace(/\s*\(Tablo.*$/,'').substring(0,26)}</button>`).join('') +
-      '</div>';
+  html = groups[1].join('');
+  if (groups[2].length) html += '<div class="context-match">Açıklama veya kategoride eşleşenler</div>' + groups[2].join('');
+  if (!total) {
+    html = `<div class="nores"><strong>${favoritesOnly && !favorites.size ? 'Henüz favori tanınız yok.' : 'Aramanızla eşleşen tanı bulunamadı.'}</strong>${favoritesOnly && !favorites.size ? 'Tanı yanındaki ☆ düğmesiyle sık kullandıklarınızı kaydedin.' : 'Başka bir sözcük deneyin veya filtreleri kaldırın.'}<br><button class="btn btn-o" onclick="resetFilters()">Filtreleri temizle</button></div>`;
   }
-
-  document.getElementById('dlist').innerHTML = jumpBar + html;
+  list.innerHTML = html;
+  list.scrollTop = scroll;
+  document.getElementById('listStatus').textContent = `${total.toLocaleString('tr-TR')} tanı${allMode ? ' · tüm branşlar' : ''}`;
+  if (focusedId) document.getElementById(focusedId)?.focus({preventScroll:true});
 }
 
 // ═══════════════════════════════════════════════════
 // TOGGLE / UPDATE
 // ═══════════════════════════════════════════════════
 function toggleItemWithBranch(id, branchId) {
-  const savedBranch = curBranch;
-  curBranch = branchId || curBranch;
-  toggleItem(id);
-  curBranch = savedBranch;
+  toggleItem(id, branchId || curBranch);
 }
 
-function toggleItem(id) {
+function toggleItem(id, branchId = curBranch) {
   const item = findItem(id);
   if (!item) return;
   pushHistory();
@@ -3627,7 +3766,7 @@ function toggleItem(id) {
     sel[id] = {
       name: item.name,
       sub: item.sub||'',
-      branch: BRANCHES.find(b=>b.id===curBranch)?.label||'',
+      branch: BRANCHES.find(b=>b.id===branchId)?.label||'',
       rt: item.rt,
       rp: item.rp,
     };
@@ -3656,18 +3795,24 @@ function toggleItemSide(baseId, side, branchId) {
 }
 
 function updateRp(id, val) {
-  const v = Math.min(100, Math.max(0, parseInt(val,10)||0));
-  if (sel[id]) { sel[id].rp = v; renderSelPanel(); recalc(); saveSession(); }
+  const v = BalthazardMath.percentage(val);
+  if (v === null) {
+    const field = document.getElementById('pct_' + id);
+    if (field && sel[id]) field.value = sel[id].rp;
+    showToast('0–100 arasında, en fazla iki ondalık basamaklı bir oran girin.', 'error'); return;
+  }
+  const input = document.getElementById('pct_' + id);
+  if (input) input.value = v;
+  if (sel[id] && sel[id].rp !== v) { pushHistory(); sel[id].rp = v; renderSelPanel(true); recalc(); saveSession(); }
 }
 
 function updateSideRp(baseId, side, val) {
-  const v = Math.min(100, Math.max(0, parseInt(val,10)||0));
-  const cid = baseId+'_'+side;
-  if (sel[cid]) { sel[cid].rp = v; renderSelPanel(); recalc(); saveSession(); }
+  updateRp(baseId + '_' + side, val);
 }
 
 function updateBilatRp(baseId, val) {
   const v = Math.min(100, Math.max(0, parseInt(val,10)||0));
+  pushHistory();
   ['L','R'].forEach(s => { const cid=baseId+'_'+s; if(sel[cid]) sel[cid].rp=v; });
   renderSelPanel(); recalc(); saveSession();
 }
@@ -3675,14 +3820,16 @@ function updateBilatRp(baseId, val) {
 // ═══════════════════════════════════════════════════
 // SELECTED PANEL
 // ═══════════════════════════════════════════════════
-function renderSelPanel() {
+function renderSelPanel(preserveRows = false) {
   const el = document.getElementById('selPanel');
+  const focused = document.activeElement?.closest('#selPanel') ? document.activeElement.id : null;
   const cnt = Object.keys(sel).length;
   document.getElementById('selCount').textContent = cnt;
-  if (!cnt) { el.innerHTML = '<div class="selempty"><span class="selempty-ico">📋</span>Henüz engel seçilmedi.<br><span style="font-size:.75rem">Soldan tanı seçerek başlayın.</span></div>'; return; }
+  if (!cnt) { el.innerHTML = '<div class="selempty"><span class="selempty-ico" aria-hidden="true">+</span><strong>İlk tanınızı ekleyin</strong>Listeden bir tanı seçin.<br>Seçimleriniz ve dönüşümleri burada görünecek.</div>'; return; }
 
   let html = '<div class="slist">';
-  for (const [id, it] of Object.entries(sel)) {
+  for (const [id, original] of Object.entries(sel)) {
+    const it = displaySelection(id, original);
     const steps = chainSteps(it.rt, it.rp);
     const wp = wpPct(it.rt, it.rp);
     const sideLabel = it.side==='L'?'Sol':it.side==='R'?'Sağ':null;
@@ -3700,14 +3847,15 @@ function renderSelPanel() {
       }
     }
     html += `
-      <div class="sitem">
+      <div class="sitem" data-selection-id="${id}">
         <div class="sitem-top">
           <div class="sname">
-            ${sideLabel?`<span class="side-badge side-${it.side}">${sideLabel}</span> `:''}${it.name}
-            <span class="sbranch" style="border-left:2px solid ${branchColor};">${it.branch}</span>
+            ${sideLabel?`<span class="side-badge side-${it.side}">${sideLabel}</span> `:''}${escapeHTML(it.name)}
+            <span class="sbranch" style="border-left:2px solid ${branchColor};">${escapeHTML(it.branch)}</span>
           </div>
-          <span class="sitem-rp">%${it.rp}</span>
-          <button class="sdel" onclick="removeItem('${id}')" title="Kaldır">
+          <label class="selected-rate no-print"><input type="number" id="selected_pct_${id}" min="0" max="100" step="0.01" inputmode="decimal" value="${it.rp}" ${id.startsWith('hearing_calc_') ? 'readonly title="İşitme aracından hesaplanan oran; değiştirmek için ölçümleri yeniden hesaplayın."' : ''} aria-label="${escapeHTML(it.name)}${sideLabel ? ' · ' + sideLabel : ''} · Seçili oran" onchange="editSelectedRate('${id}',this)"><span>%</span></label>
+          <span class="sitem-rp print-rate">%${formatPercent(it.rp)}</span>
+          <button class="sdel" onclick="removeItem('${id}')" title="Kaldır" aria-label="${escapeHTML(it.name)}${sideLabel ? ' · ' + sideLabel : ''} tanısını kaldır">
             <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg>
           </button>
         </div>
@@ -3716,7 +3864,7 @@ function renderSelPanel() {
             const isFinal = i===steps.length-1;
             return `<span class="cstep">
               <span class="cstep-box ${isFinal?'final':''}">
-                ${s.l} <strong>${s.p}%</strong>
+                ${s.l} <strong>${formatPercent(s.p)}%</strong>
               </span>
               ${!isFinal?'<span class="carrow">→</span>':''}
             </span>`;
@@ -3727,7 +3875,23 @@ function renderSelPanel() {
       </div>`;
   }
   html += '</div>';
+  if (preserveRows && el.querySelectorAll('.sitem').length === cnt) {
+    // Keep inputs and remove buttons alive through the blur -> click sequence.
+    const template = document.createElement('template');
+    template.innerHTML = html;
+    template.content.querySelectorAll('.sitem').forEach(updated => {
+      const existing = el.querySelector(`[data-selection-id="${updated.dataset.selectionId}"]`);
+      if (!existing) return;
+      existing.querySelector('.selected-rate input').value = updated.querySelector('.selected-rate input').value;
+      existing.querySelector('.print-rate').textContent = updated.querySelector('.print-rate').textContent;
+      existing.querySelector('.chain').replaceChildren(...updated.querySelector('.chain').childNodes);
+      const oldSummary = existing.querySelector('.bilat-sum'), newSummary = updated.querySelector('.bilat-sum');
+      if (oldSummary && newSummary) oldSummary.replaceWith(newSummary);
+    });
+    return;
+  }
   el.innerHTML = html;
+  if (focused) document.getElementById(focused)?.focus({preventScroll:true});
 }
 
 function removeItem(id) {
@@ -3745,13 +3909,11 @@ function removeItem(id) {
 // Tüm seçili engelleri Balthazard ile birleştirir; istatistik de döndürür.
 function computeResult() {
   const items = Object.entries(sel).map(([id,it])=>({
-    id, name:it.name, branch:it.branch, side:it.side||null,
+    id, name:displaySelection(id,it).name, branch:it.branch, side:it.side||null,
     rt:it.rt, rp:it.rp, wp: wpPct(it.rt, it.rp)
   })).sort((a,b)=>b.wp-a.wp);
 
-  let rem=1.0, cum=0.0;
-  items.forEach(it=>{ const p=it.wp/100; cum+=rem*p; rem*=(1-p); });
-  const final = Math.round(cum*100);
+  const combination = BalthazardMath.combine(items.map(item => item.wp), { age65:calcOptions.age65 && !invalidAgeDates(), age:reportAge() });
 
   // İstatistikler
   const perBranch = {};
@@ -3765,95 +3927,51 @@ function computeResult() {
   let topBranch = null, topWp = -1;
   for (const b in branchMaxWp){ if (branchMaxWp[b] > topWp){ topWp = branchMaxWp[b]; topBranch = b; } }
 
-  return { items, final, perBranch, highest, topBranch, total: items.length };
+  return { items, ...combination, perBranch, highest, topBranch, total: items.length };
 }
 
 function recalc() {
-  const items = Object.entries(sel).map(([id,it])=>({
-    id, name:it.name, wp: wpPct(it.rt, it.rp)
-  })).sort((a,b)=>b.wp-a.wp);
-
+  const result = computeResult();
+  updateResultControls(result);
+  syncTrial(result);
+  previewManual(result);
+  const {items, final} = result;
   const sc = document.getElementById('stepsCard');
   const se = document.getElementById('fsteps');
   const rb = document.getElementById('rbox');
-
   updateWarnings();
   renderBranchTabs();
   updateMobBar();
   if (!items.length) {
     sc.style.display='none';
+    se.replaceChildren();
+    document.getElementById('statsBody').replaceChildren();
     rb.className='rbox empty';
-    rb.innerHTML='<div style="color:var(--ink4);font-size:.83rem;padding:16px 0;line-height:1.8"><span style="font-size:1.8rem;display:block;margin-bottom:6px">🔢</span>Engel seçildiğinde otomatik hesaplanır.</div>';
-    const statsCard = document.getElementById('statsCard');
-    if (statsCard) statsCard.style.display='none';
+    rb.innerHTML='<div class="result-empty-value">—<span style="font-size:24px">%</span></div><div class="result-empty-label">Birleşik engel oranı</div><div class="result-empty-label">Tanı seçin veya bildiğiniz oranları girin.</div>';
+    document.getElementById('statsCard').style.display='none';
     return;
   }
-
-  let rem = 1.0, cum = 0.0;
-  let stHtml = `<div style="font-size:.7rem;color:var(--ink3);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:.04em">TVE girdileri (büyükten küçüğe):</div>`;
-  for (let i=0;i<items.length;i++) {
-    const p = items[i].wp/100;
-    const contrib = rem*p;
-    cum += contrib;
-    rem = rem*(1-p);
-    const cumP = Math.round(cum*100);
-    stHtml += `<div class="fstep"><span class="fl">E${i+1}</span>
-      <span>${items[i].name} — TVE <strong>%${items[i].wp}</strong>
-        ${i>0?`→ katkı: %${Math.round(contrib*100)}`:''}
-        → birleşik: <strong style="color:var(--brand)">%${cumP}</strong>
-      </span></div>`;
-  }
-
-  const final = Math.round(cum*100);
-  sc.style.display='';
-  se.innerHTML = stHtml;
-
   const cls = getClass(final);
+  sc.style.display='';
+  se.innerHTML = items.map((item, index) => {
+    const step = result.steps[index];
+    return `<div class="calculation-step"><span class="step-index">${index + 1}</span><div><strong>${escapeHTML(item.name)}${item.side ? ' · ' + (item.side === 'L' ? 'Sol' : 'Sağ') : ''}</strong>
+      <p>Kalan %${formatPercent(step.remaining)} × TVE %${formatPercent(step.rate)} = %${formatPercent(step.contribution)} katkı</p>
+      <p>Birleşik oran: <b>%${formatPercent(step.cumulative)}</b></p></div></div>`;
+  }).join('') + (result.ageApplied ? `<div class="age-step"><strong>65+ yaş eki</strong><p>%${formatPercent(result.base)} + (100 − ${formatPercent(result.base)}) × 0,10 = <b>%${formatPercent(result.raw)}</b></p></div>` : '')
+    + '<p class="rounding-note">Ara birleştirme adımları yuvarlanmadan hesaplanır. Anatomik TVE dönüşümleri mevcut katalogdaki tam sayıya yuvarlama yöntemiyle korunur. Sonuç ekranda iki ondalık basamakla; tam sayı ayrıca gösterilir.</p>';
   rb.className='rbox active';
   rb.innerHTML=`
-    <div class="rpct" id="rpctNum"><span class="rpct-unit">%</span><span id="rpctVal">0</span></div>
-    <div class="rlabel">Birleşik Engel Oranı · Balthazard Formülü</div>
-    <div class="rbar-wrap"><div class="rbar" id="rbarEl" style="width:0%"></div></div>
-    <div class="rcls ${cls.css}">
-      <span class="sev-dot" style="background:${cls.color}"></span>${cls.short} · ${cls.label}
-    </div>
-    ${cls.ministry?`<div class="rministry">🏛️ ${cls.ministry}</div>`:''}`;
+    <div class="rpct" id="rpctNum"><span class="rpct-unit">%</span><span id="rpctVal">${final}</span></div>
+    <div class="rlabel">Birleşik engel oranı · Tam sayıya yuvarlanmış</div>
+    <div class="precise-result">Hesaplanan: <strong id="preciseResult">%${formatPercent(result.raw)}</strong>${result.ageApplied ? ' · 65+ eki dahil' : ''}</div>
+    <div class="rbar-wrap"><div class="rbar" id="rbarEl" style="width:${result.raw}%"></div></div>
+    <div class="rcls ${cls.css}">${cls.label}</div>`;
   renderStats();
-  // count-up animation
-  requestAnimationFrame(() => {
-    const el = document.getElementById('rpctVal');
-    const bar = document.getElementById('rbarEl');
-    if (!el) return;
-    bar && (bar.style.width = final + '%');
-    let start = null;
-    const dur = 500;
-    const from = 0;
-    function step(ts) {
-      if (!start) start = ts;
-      const p = Math.min((ts - start) / dur, 1);
-      const ease = p < .5 ? 2*p*p : -1+(4-2*p)*p; // ease-in-out quad
-      el.textContent = Math.round(from + (final - from) * ease);
-      if (p < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  });
 }
 
 function getClass(p){
-  let base;
-  if(p<20)      base = {css:'c0', short:'Engelsiz', label:'Engelli sayılmaz (%0-19)',        color:'#166534'};
-  else if(p<40) base = {css:'c1', short:'Hafif',    label:'Hafif düzeyde engellilik (%20-39)', color:'#b45309'};
-  else if(p<60) base = {css:'c2', short:'Orta',     label:'Orta düzeyde engellilik (%40-59)',  color:'#c2410c'};
-  else if(p<80) base = {css:'c3', short:'Ağır',     label:'Ağır düzeyde engellilik (%60-79)',  color:'#be123c'};
-  else          base = {css:'c4', short:'Tam',      label:'Tam bağımlı engellilik (%80-100)',  color:'#6d28d9'};
-
-  // Sağlık Bakanlığı engellilik kategorisi eşikleri
-  let ministry = null;
-  if(p>=80)      ministry = 'Ağır engellilik / tam bağımlı (%80+)';
-  else if(p>=50) ministry = 'Engelli birey hakları kapsamı (%50+)';
-  else if(p>=40) ministry = 'Engellilik kimlik kartı / haklar (%40+)';
-  base.ministry = ministry;
-  return base;
+  return { css:'c0', short:'Hesaplanan oran', label:'Bağımlılık düzeyi ayrıca değerlendirilir.', color:'#245fd3', ministry:null };
 }
 
 // ── İSTATİSTİK PANELİ ──
@@ -3869,7 +3987,7 @@ function renderStats(){
     .sort((a,b)=>b[1]-a[1])
     .map(([b,c])=>{
       const color = BRANCHES.find(x=>x.label===b)?.color||'#64748b';
-      return `<div class="stat-brow"><span class="stat-bdot" style="background:${color}"></span><span class="stat-bname">${b}</span><span class="stat-bcnt">${c}</span></div>`;
+      return `<div class="stat-brow"><span class="stat-bdot" style="background:${color}"></span><span class="stat-bname">${escapeHTML(b)}</span><span class="stat-bcnt">${c}</span></div>`;
     }).join('');
 
   const hi = r.highest;
@@ -3878,45 +3996,42 @@ function renderStats(){
       <div class="stat-card"><div class="stat-num">${r.total}</div><div class="stat-cap">Toplam engel</div></div>
       <div class="stat-card"><div class="stat-num">%${hi?hi.wp:0}</div><div class="stat-cap">En yüksek tekil (TVE)</div></div>
     </div>
-    ${hi?`<div class="stat-line"><strong>En yüksek engel:</strong> ${hi.name}${hi.side?` (${hi.side==='L'?'Sol':'Sağ'})`:''}</div>`:''}
-    ${r.topBranch?`<div class="stat-line"><strong>En çok katkı sağlayan branş:</strong> ${r.topBranch}</div>`:''}
+    ${hi?`<div class="stat-line"><strong>En yüksek engel:</strong> ${escapeHTML(hi.name)}${hi.side?` (${hi.side==='L'?'Sol':'Sağ'})`:''}</div>`:''}
+    ${r.topBranch?`<div class="stat-line"><strong>En yüksek tekil oranın branşı:</strong> ${escapeHTML(r.topBranch)}</div>`:''}
     <div class="stat-bbreak">${branchRows}</div>`;
 }
 
 // ═══════════════════════════════════════════════════
 // UTILITIES
 // ═══════════════════════════════════════════════════
+function reportText(result = computeResult()) {
+  const state = outputState();
+  const value = id => state.patient[id] || '—';
+  return [
+    ...(outputPreferences.hideIdentity ? ['Hasta bilgileri ve serbest açıklamalar çıkarıldı.'] : [`Hasta: ${value('pName')}`, `Rapor: ${value('pDate')}`, `Hekim: ${value('pDoc')}`]), '', 'Seçili tanılar / oranlar:',
+    ...result.items.map(item => `• ${state.sel[item.id].name}${item.side ? ' (' + (item.side === 'L' ? 'Sol' : 'Sağ') + ')' : ''} (${item.branch}): ` + chainSteps(item.rt,item.rp).map(step => `${step.l} %${formatPercent(step.p)}`).join(' → ')),
+    '', `Yaş eki öncesi: %${formatPercent(result.base)}`,
+    `65+ yaş eki: ${result.ageApplied ? 'Uygulandı · +' + formatPercent(result.ageContribution) + ' yüzde puan' : 'Uygulanmadı'}`,
+    `Hesaplanan birleşik oran: %${formatPercent(result.raw)}`, `Tam sayıya yuvarlanmış: %${result.final}`,
+    getClass(result.final).label,
+    ...(state.patient.pNotes.trim() ? ['', 'Kurul notu: ' + state.patient.pNotes.trim()] : []),
+  ].join('\n');
+}
+
 function copyResult() {
-  const items = Object.entries(sel).map(([id,it])=>({name:it.name,rp:it.rp,rt:it.rt,branch:it.branch,wp:wpPct(it.rt,it.rp)})).sort((a,b)=>b.wp-a.wp);
-  if (!items.length) { showToast('Önce engel seçin.'); return; }
-  let rem=1.0,cum=0.0;
-  items.forEach(it=>{ const p=it.wp/100; cum+=rem*p; rem*=(1-p); });
-  const final=Math.round(cum*100);
-  const lines = [
-    `Hasta: ${document.getElementById('pName').value||'—'}`,
-    `Rapor: ${document.getElementById('pDate').value||'—'}`,
-    `Hekim: ${document.getElementById('pDoc').value||'—'}`,
-    ``,
-    `Seçili Engeller:`,
-    ...items.map(it=>{
-      const steps=chainSteps(it.rt,it.rp);
-      const chain=steps.map(s=>`${s.l} %${s.p}`).join(' → ');
-      return `  • ${it.name} (${it.branch}): ${chain}`;
-    }),
-    ``,
-    `Balthazard Birleşik Engel Oranı: %${final}`,
-    getClass(final).label,
-  ];
-  navigator.clipboard.writeText(lines.join('\n'))
-    .then(()=>showToast('Sonuç panoya kopyalandı!','success'))
-    .catch(()=>showToast('Kopyalama başarısız.','error'));
+  if (!computeResult().total) { showToast('Önce tanı veya oran ekleyin.'); return; }
+  if (!navigator.clipboard?.writeText) { showToast('Bu tarayıcıda kopyalama kullanılamıyor. JSON veya PDF çıktısını kullanın.', 'error'); return; }
+  navigator.clipboard.writeText(reportText())
+    .then(()=>showToast('Sonuç ve rapor notu kopyalandı.','success'))
+    .catch(()=>showToast('Kopyalama başarısız. JSON veya PDF çıktısını kullanın.','error'));
 }
 
 // ── JSON RAPOR İNDİR ──
-function exportJSON() {
+function buildReport() {
   const r = computeResult();
-  if (!r.total) { showToast('Önce engel seçin.'); return; }
-  const pv = id => document.getElementById(id)?.value || '';
+  const state = outputState();
+  const sharedItems = r.items.map(item => ({...item, ...state.sel[item.id]}));
+  const pv = id => state.patient[id] || '';
   const cls = getClass(r.final);
   const now = new Date();
   const report = {
@@ -3936,7 +4051,7 @@ function exportJSON() {
       uzmanlikDali: pv('pSpec'),
     },
     kurulKarari: pv('pNotes'),
-    seciliEngeller: r.items.map(it => ({
+    seciliEngeller: sharedItems.map(it => ({
       ad: it.name,
       brans: it.branch,
       taraf: it.side === 'L' ? 'Sol' : it.side === 'R' ? 'Sağ' : null,
@@ -3947,35 +4062,32 @@ function exportJSON() {
     })),
     sonuc: {
       balthazardBirlesikOran: r.final,
+      hesaplananBirlesikOran: r.raw,
+      yasEkiOncesiOran: Number(r.base.toFixed(10)),
+      yasEkiUygulandi: r.ageApplied,
+      yasEkiKatkisi: Number(r.ageContribution.toFixed(10)),
+      raporTarihindekiYas: outputPreferences.hideIdentity ? null : reportAge(),
+      hesaplamaAdimlari: r.steps,
       siniflandirma: cls.short,
       siniflandirmaAciklama: cls.label,
       saglikBakanligiKategorisi: cls.ministry,
       toplamEngelSayisi: r.total,
-      enYuksekTekilEngel: r.highest ? { ad: r.highest.name, tveOrani: r.highest.wp } : null,
+      enYuksekTekilEngel: r.highest ? { ad: state.sel[r.highest.id].name, tveOrani: r.highest.wp } : null,
       enCokKatkiBrans: r.topBranch,
     },
-    // Makine tarafından okunabilen durum — "Rapor Yükle" ile geri yükleme için
-    _state: {
-      version: 1,
-      sel: sel,
-      patient: (() => {
-        const p = {};
-        ['pName','pTC','pDOB','pGender','pInst','pDate','pDoc','pSpec','pNotes'].forEach(id => { p[id] = pv(id); });
-        return p;
-      })(),
-    },
+    // Version 2 keeps saved calculations backward-compatible.
+    _state: state,
+    cikti: { hastaBilgileriGizlendi:outputPreferences.hideIdentity },
   };
-  const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  const safeName = (pv('pName') || 'hasta').replace(/[^\wığüşöçİĞÜŞÖÇ ]/g, '').trim().replace(/\s+/g, '_') || 'hasta';
-  const dstr = now.toISOString().slice(0,10);
-  a.href = url;
-  a.download = `balthazard_rapor_${safeName}_${dstr}.json`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return report;
+}
+
+function exportJSON() {
+  if (!computeResult().total) { showToast('Önce tanı veya oran ekleyin.'); return; }
+  const report = buildReport();
+  const name = report._state.patient.pName || 'hesap';
+  const safeName = name.replace(/[^\wığüşöçİĞÜŞÖÇ ]/g, '').trim().replace(/\s+/g, '_') || 'hesap';
+  downloadContent(JSON.stringify(report, null, 2), 'application/json', `balthazard_rapor_${safeName}_${new Date().toISOString().slice(0,10)}.json`);
   showToast('Rapor JSON olarak indirildi.', 'success');
 }
 
@@ -3987,35 +4099,32 @@ function triggerImport() {
 function importReport(input) {
   const file = input.files && input.files[0];
   if (!file) return;
+  if (file.size > 2 * 1024 * 1024) { showToast('Rapor dosyası en fazla 2 MB olabilir.', 'error'); input.value=''; return; }
   const reader = new FileReader();
   reader.onload = e => {
     let data;
     try { data = JSON.parse(e.target.result); }
     catch(err) { showToast('Dosya okunamadı: geçersiz JSON.', 'error'); input.value=''; return; }
-    const st = data._state;
-    if (!st || typeof st.sel !== 'object' || st.sel === null) {
+    const st = data?._state;
+    if (!st || typeof st.sel !== 'object' || st.sel === null || Array.isArray(st.sel)) {
       showToast('Bu dosya geri yüklenebilir durum içermiyor.', 'error'); input.value=''; return;
     }
+    if (st.version && ![1,2].includes(st.version)) { showToast('Bu rapor sürümü desteklenmiyor.', 'error'); input.value=''; return; }
+    if (Object.keys(st.sel).length > 500) { showToast('Bir raporda en fazla 500 kayıt yüklenebilir.', 'error'); input.value=''; return; }
     // Sadece veri kümesinde hâlâ var olan engelleri geri yükle
-    const restored = {};
-    let dropped = 0;
-    Object.entries(st.sel).forEach(([key, val]) => {
-      const baseId = key.replace(/_(L|R)$/, '');
-      if (findItem(baseId)) restored[key] = val;
-      else dropped++;
-    });
-    pushHistory();
-    sel = restored;
-    if (st.patient) {
-      Object.entries(st.patient).forEach(([id, v]) => {
-        const el = document.getElementById(id);
-        if (el) el.value = v || '';
-      });
-      calcAge();
+    const restored = validateSavedSelections(st.sel);
+    const dropped = Object.keys(st.sel).length - Object.keys(restored).length;
+    if (dropped && !Object.keys(restored).length) {
+      showToast('Dosyada geçerli bir tanı bulunamadı. Mevcut seçimleriniz korundu.', 'error'); input.value=''; return;
     }
+    pushHistory(true);
+    sel = restored;
+    restoreCalculationOptions(st.options);
+    comparisonBaseline = null;
+    restorePatientFields(st.patient);
     renderList(); renderSelPanel(); recalc(); saveSession(); updateWarnings(); syncNotesPrint();
     const n = Object.keys(restored).length;
-    showToast(dropped ? `${n} engel yüklendi (${dropped} tanı artık listede yok, atlandı).`
+    showToast(dropped ? `${n} engel yüklendi (${dropped} geçersiz veya bulunamayan kayıt atlandı).`
                       : `${n} engel başarıyla yüklendi.`, dropped ? 'info' : 'success');
     input.value = '';
   };
@@ -4026,34 +4135,26 @@ function importReport(input) {
 function validateTC(input) {
   const v = input.value.trim();
   const el = document.getElementById('pTCval');
-  if (!v) { el.style.display='none'; return; }
-  if (v.length !== 11 || !/^\d{11}$/.test(v) || v[0]==='0') { el.textContent='✗'; el.style.color='#dc2626'; el.style.display='block'; return; }
+  if (!v) { el.style.display='none'; el.removeAttribute('aria-label'); input.removeAttribute('aria-invalid'); return; }
+  if (v.length !== 11 || !/^\d{11}$/.test(v) || v[0]==='0') { el.textContent='✗'; el.setAttribute('aria-label','Geçersiz kimlik numarası'); input.setAttribute('aria-invalid','true'); el.style.color='#dc2626'; el.style.display='block'; return; }
   const d = v.split('').map(Number);
   const s1 = (d[0]+d[2]+d[4]+d[6]+d[8])*7 - (d[1]+d[3]+d[5]+d[7]);
   const c10 = ((s1%10)+10)%10;
   const s2 = d[0]+d[1]+d[2]+d[3]+d[4]+d[5]+d[6]+d[7]+d[8]+d[9];
   if (c10 === d[9] && s2%10 === d[10]) {
     el.textContent='✓'; el.style.color='#16a34a'; el.style.display='block';
+    el.setAttribute('aria-label','Kimlik numarası biçimi geçerli'); input.setAttribute('aria-invalid','false');
   } else {
     el.textContent='✗'; el.style.color='#dc2626'; el.style.display='block';
+    el.setAttribute('aria-label','Geçersiz kimlik numarası'); input.setAttribute('aria-invalid','true');
   }
 }
 
 function calcAge() {
-  const dob = document.getElementById('pDOB').value;
+  const age = reportAge();
   const el = document.getElementById('pAge');
-  if (!dob) { el.style.display='none'; return; }
-  const birth = new Date(dob);
-  const today = new Date();
-  let age = today.getFullYear() - birth.getFullYear();
-  const m = today.getMonth() - birth.getMonth();
-  if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
-  if (age >= 0 && age < 150) {
-    el.textContent = `Yaş: ${age}`;
-    el.style.display = 'block';
-  } else {
-    el.style.display='none';
-  }
+  el.style.display = age === null ? 'none' : 'block';
+  el.textContent = age === null ? '' : `Rapor tarihinde: ${age} yaş`;
 }
 
 const GAIT_IDS = new Set(['m190','m191','m192','m193','m194','m195','m196','m197','m198','m199','m199b','m199c']);
@@ -4070,6 +4171,8 @@ function updateWarnings() {
   });
 
   const warns = [];
+  const age = reportAge();
+  if (age !== null && age < 18) warns.push('Bu araç erişkin oranları içindir. 18 yaş altı değerlendirmede ÇÖZGER esasları kullanılır.');
   if (hasGait && hasOtherMSK) {
     warns.push('<strong>Uyarı:</strong> Yürüyüş Bozukluğu (Tablo 3.4) diğer MSK eklem/omurga skorlarıyla <strong>birleştirilmez</strong> — EK-2 uyarınca yalnız başına kullanılır.');
   }
@@ -4176,15 +4279,23 @@ function hBinaural(m1, m2) {
 }
 
 function hDisabilityRate(binaural) {
+  if (!Number.isFinite(binaural) || binaural < 0 || binaural > 100) return null;
+  const rounded = Number(binaural.toFixed(1));
   for (const [lo, hi, rate] of HTABLE2) {
-    if (binaural >= lo && binaural <= hi) return rate;
+    if (rounded >= lo && rounded <= hi) return rate;
   }
-  return binaural > 100 ? 52 : 0;
+  // The embedded table has an uncovered interval. Never interpret it as 0%.
+  return null;
 }
 
 let _hResult = null;
 
 function calcHearing() {
+  invalidateHearingResult();
+  const fields = ['hL500','hL1000','hL2000','hL4000','hR500','hR1000','hR2000','hR4000'].map(id => document.getElementById(id));
+  const invalid = fields.find(field => field.value.trim() === '' || !Number.isFinite(field.valueAsNumber) || field.valueAsNumber < 0 || field.valueAsNumber > 100);
+  if (invalid) { invalid.setAttribute('aria-invalid','true'); invalid.focus(); showToast('Her iki kulak için 8 ölçümü de 0–100 dB aralığında girin.', 'error'); return; }
+  fields.forEach(field => field.removeAttribute('aria-invalid'));
   const sumL = hThreshSum(['hL500','hL1000','hL2000','hL4000']);
   const sumR = hThreshSum(['hR500','hR1000','hR2000','hR4000']);
   document.getElementById('hLsum').textContent = `Toplam: ${sumL} dB`;
@@ -4198,7 +4309,7 @@ function calcHearing() {
   const betterEar = mL <= mR ? 'Sol' : 'Sağ';
   const worseEar  = mL <= mR ? 'Sağ' : 'Sol';
 
-  _hResult = { sumL, sumR, mL, mR, bin, rate };
+  _hResult = rate === null ? null : { sumL, sumR, mL, mR, bin, rate };
 
   const el = document.getElementById('hearingResult');
   el.style.display = 'block';
@@ -4212,11 +4323,12 @@ function calcHearing() {
     </div>
     <div class="hres-row" style="margin-top:4px">
       <span class="hres-label">Tablo 2 → Özür Oranı</span>
-      <span class="hres-big" style="color:${rate>=40?'#9f1239':rate>=20?'#c2410c':'#166534'}">%${rate}</span>
+      <span class="hres-big" style="color:${rate>=40?'#9f1239':rate>=20?'#c2410c':'#166534'}">${rate === null ? 'Doğrulama gerekli' : '%' + rate}</span>
     </div>
     <div style="font-size:.7rem;color:var(--ink4);margin-top:8px">
       Formül: Binaural = (5 × iyi kulak + kötü kulak) / 6 — ANSI 1969
     </div>`;
+  if (rate === null) el.insertAdjacentHTML('beforeend','<p class="field-error">Bu değer mevcut işitme tablosundaki bir boşluğa denk geliyor. Kaynak tablo doğrulanmadan hesaba eklenmez.</p>');
 
   document.getElementById('hAddBtn').style.display = rate > 0 ? 'inline-flex' : 'none';
 }
@@ -4237,6 +4349,12 @@ function addHearingResult() {
   renderSelPanel(); recalc(); saveSession();
   closeHearing();
   showToast(`İşitme kaybı %${rate} olarak eklendi.`, 'success');
+}
+
+function invalidateHearingResult() {
+  _hResult = null;
+  document.getElementById('hearingResult').style.display = 'none';
+  document.getElementById('hAddBtn').style.display = 'none';
 }
 
 function openHearing() {
@@ -4346,11 +4464,15 @@ let _mobActive = 'sec';
 
 function mobSwitch(panel) {
   _mobActive = panel;
+  const mobileAction = document.querySelector('#mobResultBar .mob-btn');
+  if (mobileAction) mobileAction.textContent = panel === 'son' ? '+ Tanı / oran' : 'Sonucu gör →';
   const isMob = window.innerWidth <= 640;
   const panSec = document.getElementById('mobPanelSec');
   const panSon = document.getElementById('mobPanelSon');
   const tabSec = document.getElementById('mobTabSec');
   const tabSon = document.getElementById('mobTabSon');
+  tabSec?.setAttribute('aria-pressed', String(panel === 'sec'));
+  tabSon?.setAttribute('aria-pressed', String(panel === 'son'));
   if (!panSec || !panSon) return;
   if (isMob) {
     if (panel === 'sec') {
@@ -4375,22 +4497,18 @@ function updateMobBar() {
   const bar = document.getElementById('mobResultBar');
   if (!bar) return;
   const isMob = window.innerWidth <= 640;
-  const items = Object.entries(sel).map(([id,it])=>({wp:wpPct(it.rt,it.rp)}));
-  const cnt = items.length;
+  const result = computeResult();
+  const cnt = result.total;
+  const badge = document.getElementById('mobBadge');
+  if (badge) { badge.textContent = cnt; badge.style.display = cnt ? '' : 'none'; }
   if (!isMob || cnt === 0) {
     bar.style.display = 'none';
     return;
   }
-  let rem=1.0, cum=0.0;
-  items.forEach(it=>{ const p=it.wp/100; cum+=rem*p; rem*=(1-p); });
-  const final = Math.round(cum*100);
-  const cls = getClass(final);
+  const final = result.final;
   bar.style.display = 'flex';
   document.getElementById('mobPct').textContent = '%' + final;
-  document.getElementById('mobClsLabel').textContent = cls.label.split('(')[0].trim();
-  // Update badge
-  const badge = document.getElementById('mobBadge');
-  if (badge) { badge.textContent = cnt; badge.style.display = cnt ? '' : 'none'; }
+  document.getElementById('mobClsLabel').textContent = `${cnt} tanı seçildi`;
 }
 
 window.addEventListener('resize', () => {
@@ -4408,5 +4526,7 @@ window.addEventListener('resize', () => {
   }
 });
 </script>
+<script src="app-ui.js"></script>
+<script src="workspace.js"></script>
 </body>
 </html>
