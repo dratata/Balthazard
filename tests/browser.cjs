@@ -605,11 +605,11 @@ const server = http.createServer((request, response) => {
     await page.keyboard.press('Escape');
     await page.evaluate(() => {
       for (let i = 1; i <= 40; i++) {
-        sel['manual_' + i + '_0'] = {name:'TANI-' + String(i).padStart(3,'0'), branch:'Manuel TVE', rt:'whole', rp:i, manual:true};
+        sel['manual_' + i + '_0'] = {name:'TANI-' + String(i).padStart(3,'0') + (i === 1 ? ' ' + 'UzunTanıAdı'.repeat(9) + ' SON' : ''), branch:'Manuel TVE', rt:'whole', rp:i, manual:true};
       }
       const notes = document.getElementById('pNotes');
       notes.value = Array.from({length:110}, (_, i) =>
-        'NOT-' + String(i + 1).padStart(3,'0') + ' Kontrol ve değerlendirme notu.').join('\n');
+        'NOT-' + String(i + 1).padStart(3,'0') + ' Kontrol ve değerlendirme notu.' + (i === 60 ? ' ' + 'UzunNot'.repeat(35) + ' NOTSONU' : '')).join('\n');
       renderSelPanel();
       recalc();
       syncNotesPrint();

@@ -524,3 +524,30 @@
   #printNotesSection h2 {font-size:11pt;margin:0 0 6px;break-after:avoid;}
   #notesPrint {orphans:3;widows:3;overflow-wrap:anywhere;word-break:normal;}
 }
+
+.diagnosis-title-row>.dname-title,.sitem-top .sname,.calculation-step>div {
+  min-width:0;
+  overflow-wrap:break-word;
+  overflow-wrap:anywhere;
+}
+@media print {
+  .print-selections :is(th,td),#notesPrint {
+    word-wrap:break-word;
+    overflow-wrap:anywhere;
+  }
+  .print-selections tbody tr,.calculation-step {
+    page-break-inside:avoid;
+    break-inside:avoid;
+  }
+  .calculation-step {
+    display:block;
+    padding-inline-start:29px;
+    position:relative;
+  }
+  .calculation-step .step-index {position:absolute;left:0;top:5px;}
+  #notesPrint {line-height:1.5;tab-size:4;}
+  #printNotesSection h2,.print-selections thead {
+    page-break-after:avoid;
+    break-after:avoid;
+  }
+}
