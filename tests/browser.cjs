@@ -546,6 +546,14 @@ const server = http.createServer((request, response) => {
     console.log('PASS session end, failure recovery and retained explicit archive');
     await page.setViewportSize({width:320, height:844});
     await page.locator('#mobTabSec').click();
+    await page.locator('#catalogTab').click();
+    const mobileSearch = page.locator('#search');
+    await mobileSearch.fill('epilepsi');
+    await mobileSearch.press('Enter');
+    assert.equal(await page.locator('#selCount').innerText(), '0');
+    assert.match(await page.locator('#dlist').innerText(), /epilepsi/i);
+    await page.locator('#sclear').click();
+    assert.equal(await mobileSearch.inputValue(), '');
     await page.locator('#manualTab').click();
     await page.locator('#manualRates').fill('40; 20,5');
     await page.locator('#manualMode').click();
@@ -571,7 +579,22 @@ const server = http.createServer((request, response) => {
     await selectedRate.press('Enter');
     assert.match(await page.locator('#preciseResult').innerText(), /%52,7/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-    console.log('PASS 320px individual rate entry, invalid row protection and direct report preview');
+    await page.locator('#printBtn').click();
+    await page.locator('#previewPrivacy').check();
+    assert.match(await page.locator('#reportPreview').innerText(), /%52,7/);
+    await page.evaluate(() => {
+      window.print = () => {
+        dispatchEvent(new Event('beforeprint'));
+        window.printWasPrivate = document.body.classList.contains('private-report');
+        dispatchEvent(new Event('afterprint'));
+      };
+    });
+    await page.locator('#previewPrintBtn').click();
+    assert.equal(await page.evaluate(() => window.printWasPrivate), true);
+    assert.equal(await page.locator('#reportDialog').isVisible(), true);
+    const mobilePdf = await page.pdf({format:'A4', printBackground:true});
+    assert.equal(mobilePdf.subarray(0,4).toString(), '%PDF');
+    console.log('PASS mobile search, rate editing and private PDF from the preview');
     assert.deepEqual(errors, []);
     await context.close();
   } finally {

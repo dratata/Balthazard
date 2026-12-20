@@ -561,14 +561,17 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
     <span id="sessionNotice" role="status" hidden></span>
   </div>
   <dialog id="reportDialog" class="no-print" aria-labelledby="reportHeading" onclose="document.getElementById('reportPreview').textContent=''">
-    <h2 id="reportHeading">Rapor metni</h2>
+    <h2 id="reportHeading">Rapor önizleme</h2>
     <label class="output-privacy"><input id="previewPrivacy" type="checkbox" onchange="setOutputPrivacy(this.checked)"><span>Hasta bilgilerini ve serbest açıklamaları tüm çıktılardan çıkar</span></label>
     <p id="reportChecks" class="warn-box" hidden></p>
+    <p id="pdfHelp">PDF oluşturmak için yazdırma ekranında “PDF olarak kaydet” seçeneğini kullanın.</p>
+    <div class="report-main-actions">
+      <button class="btn btn-p" id="previewPrintBtn" aria-describedby="pdfHelp" onclick="window.print()">Yazdır / PDF</button>
+      <button class="btn btn-o" autofocus onclick="this.closest('dialog').close()">Kapat</button>
+    </div>
     <pre id="reportPreview" tabindex="0"></pre>
     <output id="copyStatus" role="status"></output>
     <div>
-      <button class="btn btn-o" autofocus onclick="this.closest('dialog').close()">Kapat</button>
-      <button class="btn btn-o" onclick="this.closest('dialog').close(); window.print()">Yazdır / PDF</button>
       <button class="btn btn-p" onclick="copyResult()">Kopyala</button>
       <button class="btn btn-o" onclick="exportJSON()">JSON indir</button>
       <button class="btn btn-o" onclick="exportCSV()">CSV indir</button>
@@ -663,7 +666,7 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
           <div class="search-tools no-print">
           <div class="swrap">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6.5" cy="6.5" r="4"/><path d="M11 11l2.5 2.5" stroke-linecap="round"/></svg>
-            <input type="search" id="search" aria-label="Tanı veya engel ara" placeholder="Tanı ara…" oninput="onSearch(this)" autocomplete="off" aria-controls="dlist"/>
+            <input type="search" enterkeyhint="search" id="search" aria-label="Tanı veya engel ara" placeholder="Tanı ara…" oninput="onSearch(this)" autocomplete="off" aria-controls="dlist"/>
             <button class="sclear" id="sclear" onclick="clearSearch()" title="Aramayı temizle" aria-label="Aramayı temizle">×</button>
           </div>
           <select class="category-filter" id="categoryFilter" aria-label="Tanı kategorisi" onchange="changeCategory()"><option value="">Tüm kategoriler</option></select>
@@ -718,7 +721,7 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
           </details>
           <div class="result-actions no-print">
             <button class="btn btn-o" id="reportPreviewBtn" onclick="openReportPreview()" disabled>Raporu önizle</button>
-            <button class="btn btn-p" id="printBtn" onclick="window.print()" disabled>Yazdır / PDF</button>
+            <button class="btn btn-p" id="printBtn" onclick="openReportPreview(true)" disabled>Yazdır / PDF</button>
             <button class="btn btn-o" id="copyBtn" onclick="copyResult()" disabled>Kopyala</button>
           </div>
           <p class="result-footnote">Nihai değerlendirme sağlık kuruluna aittir.</p>
@@ -3464,8 +3467,13 @@ document.addEventListener('DOMContentLoaded', () => {
   searchEl.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown') { e.preventDefault(); moveListFocus(1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); moveListFocus(-1); }
-    else if (e.key === 'Enter') {
+    else if (e.key === 'Enter' && !e.isComposing) {
       e.preventDefault();
+      if (window.innerWidth <= 640 && kbdActiveIdx < 0) {
+        searchEl.blur();
+        if (searchEl.value.trim()) document.getElementById('dlist').scrollIntoView({block:'nearest'});
+        return;
+      }
       const rows = visibleListRows();
       if (!rows.length) return;
       const idx = kbdActiveIdx >= 0 ? kbdActiveIdx : 0;
@@ -3876,7 +3884,7 @@ function renderSelPanel(preserveRows = false) {
             ${sideLabel?`<span class="side-badge side-${it.side}">${sideLabel}</span> `:''}${escapeHTML(it.name)}
             <span class="sbranch" style="border-left:2px solid ${branchColor};">${escapeHTML(it.branch)}</span>
           </div>
-          <label class="selected-rate no-print"><input type="text" id="selected_pct_${id}" inputmode="decimal" enterkeyhint="done" onkeydown="if(event.key==='Enter') this.blur()" value="${it.rp}" ${id.startsWith('hearing_calc_') ? 'readonly title="İşitme aracından hesaplanan oran; değiştirmek için ölçümleri yeniden hesaplayın."' : ''} aria-label="${escapeHTML(it.name)}${sideLabel ? ' · ' + sideLabel : ''} · Seçili oran" onchange="editSelectedRate('${id}',this)"><span>%</span></label>
+          <label class="selected-rate no-print"><span class="selected-rate-label">Girilen oran</span><input type="text" id="selected_pct_${id}" inputmode="decimal" enterkeyhint="done" onkeydown="if(event.key==='Enter') this.blur()" value="${it.rp}" ${id.startsWith('hearing_calc_') ? 'readonly title="İşitme aracından hesaplanan oran; değiştirmek için ölçümleri yeniden hesaplayın."' : ''} aria-label="${escapeHTML(it.name)}${sideLabel ? ' · ' + sideLabel : ''} · Seçili oran" onchange="editSelectedRate('${id}',this)"><span>%</span></label>
           <span class="sitem-rp print-rate">%${formatPercent(it.rp)}</span>
           <button class="sdel" onclick="removeItem('${id}')" title="Kaldır" aria-label="${escapeHTML(it.name)}${sideLabel ? ' · ' + sideLabel : ''} tanısını kaldır">
             <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg>
@@ -4047,7 +4055,7 @@ function reportText(result = computeResult()) {
   ].join('\n');
 }
 
-function openReportPreview() {
+function openReportPreview(focusPrint = false) {
   const checks = [];
   const date = document.getElementById('pDate').value;
   const birth = document.getElementById('pDOB').value;
@@ -4062,6 +4070,7 @@ function openReportPreview() {
   document.getElementById('reportDialog').showModal();
   syncOutputPrivacy();
   document.getElementById('reportPreview').scrollTop = 0;
+  if (focusPrint) document.getElementById('previewPrintBtn').focus();
 }
 
 function copyFeedback(message, type) {
