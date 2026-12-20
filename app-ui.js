@@ -168,7 +168,7 @@ function changeCategory() {
 }
 
 function updateResultControls(result) {
-  ['printBtn','copyBtn','exportBtn','clearBtn','compareBtn','csvBtn'].forEach(id => {
+  ['reportPreviewBtn','printBtn','copyBtn','exportBtn','clearBtn','compareBtn','csvBtn'].forEach(id => {
     document.getElementById(id).disabled = !result.total;
   });
   document.getElementById('resultAnnouncement').textContent = result.total

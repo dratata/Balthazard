@@ -51,8 +51,20 @@ function outputState(hideIdentity = outputPreferences.hideIdentity) {
   };
 }
 
+function syncOutputPrivacy() {
+  const hidden = outputPreferences.hideIdentity;
+  document.getElementById('hideIdentity').checked = hidden;
+  document.getElementById('previewPrivacy').checked = hidden;
+  document.getElementById('reportPreviewBtn').textContent = hidden ? 'Raporu önizle · Kimlik gizli' : 'Raporu önizle';
+  if (document.getElementById('reportDialog').open) {
+    document.getElementById('copyStatus').textContent = '';
+    document.getElementById('reportPreview').textContent = reportText();
+  }
+}
+
 function setOutputPrivacy(checked) {
   outputPreferences.hideIdentity = checked;
+  syncOutputPrivacy();
   try { localStorage.setItem('balthazard_output_preferences', JSON.stringify(outputPreferences)); }
   catch { showToast('Çıktı tercihi bu oturumda uygulanır; tarayıcıya kaydedilemedi.', 'info'); }
 }
@@ -312,7 +324,7 @@ function endReportPrint() {
 document.addEventListener('DOMContentLoaded', () => {
   try { outputPreferences.hideIdentity = JSON.parse(localStorage.getItem('balthazard_output_preferences') || '{}')?.hideIdentity === true; }
   catch { outputPreferences.hideIdentity = false; }
-  document.getElementById('hideIdentity').checked = outputPreferences.hideIdentity;
+  syncOutputPrivacy();
   window.addEventListener('beforeprint', beginReportPrint);
   window.addEventListener('afterprint', endReportPrint);
 });

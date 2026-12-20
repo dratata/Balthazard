@@ -418,11 +418,19 @@
   .session-bar #sessionMode {color:var(--brand);background:var(--brand-bg);border-radius:9px;padding:10px 12px;}
   .session-bar button:hover {text-decoration:underline;}
   #sessionNotice {flex-basis:100%;font-size:13px;color:var(--ink2);line-height:1.6;}
-  #sessionDialog {margin:auto;width:min(440px,92vw);padding:22px;background:var(--card);color:var(--ink);border:1px solid var(--card-border);border-radius:16px;box-shadow:var(--shadow-lg);}
-  #sessionDialog::backdrop {background:rgba(8,12,22,.6);}
-  #sessionDialog h2 {font-size:19px;}
-  #sessionDialog p {font-size:14px;line-height:1.65;margin:14px 0;}
-  #sessionDialog>div {display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;}
-  #sessionDialog .btn {min-height:44px;}
+  :is(#sessionDialog,#reportDialog) {margin:auto;width:min(440px,92vw);padding:22px;background:var(--card);color:var(--ink);border:1px solid var(--card-border);border-radius:16px;box-shadow:var(--shadow-lg);}
+  :is(#sessionDialog,#reportDialog)::backdrop {background:rgba(8,12,22,.6);}
+  :is(#sessionDialog,#reportDialog) h2 {font-size:19px;}
+  :is(#sessionDialog,#reportDialog) p {font-size:14px;line-height:1.65;margin:14px 0;}
+  :is(#sessionDialog,#reportDialog)>div {display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;}
+  :is(#sessionDialog,#reportDialog) .btn {min-height:44px;}
 }
-@media print { .session-bar,#sessionDialog {display:none!important;} }
+@media print { .session-bar,:is(#sessionDialog,#reportDialog) {display:none!important;} }
+
+#reportPreviewBtn {grid-column:1/-1;}
+#reportDialog {width:min(620px,94vw);max-height:90dvh;overflow:auto;}
+#reportDialog .output-privacy {margin:14px 0;}
+#reportChecks {white-space:pre-line;}
+#reportChecks[hidden] {display:none;}
+#reportPreview {white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;font-family:inherit;line-height:1.6;max-height:45dvh;overflow:auto;padding:14px;border:1px solid var(--card-border);border-radius:10px;margin-bottom:12px;user-select:text;}
+#copyStatus {display:block;margin-bottom:10px;}

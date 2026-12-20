@@ -112,6 +112,23 @@ const server = http.createServer((request, response) => {
     await page.locator('#importFile').setInputFiles({ name:'invalid.json', mimeType:'application/json', buffer:Buffer.from('{"_state":{"sel":{"m01_L":{"rp":101}}}}') });
     await page.getByText('Dosyada geçerli bir tanı bulunamadı. Mevcut seçimleriniz korundu.').waitFor();
     assert.equal(await page.locator('#rpctVal').innerText(), '31');
+    const partial = structuredClone(exported);
+    partial._state.sel.unknown = {rp:101};
+    partial._state.patient.pName = 'Başka Hasta';
+    await page.locator('#importFile').setInputFiles({name:'partial.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(partial))});
+    await page.getByText('Bazı kayıtlar geçersiz. Mevcut raporunuz korundu.').waitFor();
+    assert.equal(await page.locator('#pName').inputValue(), 'Örnek Hasta A');
+    await page.click('#reportPreviewBtn');
+    const preview = page.locator('#reportPreview');
+    assert.match(await preview.innerText(), /Örnek Hasta A/);
+    await page.check('#previewPrivacy');
+    assert.doesNotMatch(await preview.innerText(), /Örnek Hasta A|Test notu/);
+    assert.match(await preview.innerText(), /%31/);
+    assert.ok(await page.isChecked('#hideIdentity'));
+    await page.uncheck('#previewPrivacy');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.getElementById('reportPreview').textContent);
+    console.log('PASS report preview privacy and partial import protection');
     console.log('PASS JSON roundtrip, whole report undo/redo and invalid import protection');
 
     await page.locator('#branch_ent').click();

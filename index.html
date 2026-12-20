@@ -560,6 +560,18 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
     <button type="button" onclick="openSessionSettings(true)">Oturumu bitir</button>
     <span id="sessionNotice" role="status" hidden></span>
   </div>
+  <dialog id="reportDialog" class="no-print" aria-labelledby="reportHeading" onclose="document.getElementById('reportPreview').textContent=''">
+    <h2 id="reportHeading">Rapor metni</h2>
+    <label class="output-privacy"><input id="previewPrivacy" type="checkbox" onchange="setOutputPrivacy(this.checked)"><span>Hasta bilgilerini ve serbest açıklamaları tüm çıktılardan çıkar</span></label>
+    <p id="reportChecks" class="warn-box" hidden></p>
+    <pre id="reportPreview" tabindex="0"></pre>
+    <output id="copyStatus" role="status"></output>
+    <div>
+      <button class="btn btn-o" autofocus onclick="this.closest('dialog').close()">Kapat</button>
+      <button class="btn btn-o" onclick="this.closest('dialog').close(); window.print()">Yazdır / PDF</button>
+      <button class="btn btn-p" onclick="copyResult()">Kopyala</button>
+    </div>
+  </dialog>
   <dialog id="sessionDialog" aria-labelledby="sessionHeading" class="no-print">
     <h2 id="sessionHeading"></h2>
     <p id="sessionHelp"></p>
@@ -696,6 +708,7 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
             <button type="button" class="text-button" onclick="resetTrial()">Denemeyi sıfırla</button>
           </details>
           <div class="result-actions no-print">
+            <button class="btn btn-o" id="reportPreviewBtn" onclick="openReportPreview()" disabled>Raporu önizle</button>
             <button class="btn btn-p" id="printBtn" onclick="window.print()" disabled>Yazdır / PDF</button>
             <button class="btn btn-o" id="copyBtn" onclick="copyResult()" disabled>Kopyala</button>
           </div>
@@ -3417,7 +3430,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Klavye kısayolları: Ctrl+K (ara), Ctrl+Z (geri al), Ctrl+Y / Ctrl+Shift+Z (yinele)
   document.addEventListener('keydown', e => {
-    if (document.getElementById('sessionDialog').open) return;
+    if (document.querySelector('dialog[open]')) return;
     const k = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && k === 'k') {
       e.preventDefault();
@@ -4018,12 +4031,35 @@ function reportText(result = computeResult()) {
   ].join('\n');
 }
 
+function openReportPreview() {
+  const checks = [];
+  const date = document.getElementById('pDate').value;
+  const birth = document.getElementById('pDOB').value;
+  if (!date) checks.push('Rapor tarihi eksik.');
+  if (birth && date && birth > date) checks.push('Doğum tarihi rapor tarihinden sonra.');
+  if (!birth && calcOptions.age65) checks.push('Doğum tarihi girilmedi. 65+ seçimini doğrulayın.');
+  const warning = document.getElementById('warnBox');
+  if (warning.style.display !== 'none') checks.push(warning.innerText);
+  const box = document.getElementById('reportChecks');
+  box.textContent = checks.join('\n');
+  box.hidden = !checks.length;
+  document.getElementById('reportDialog').showModal();
+  syncOutputPrivacy();
+  document.getElementById('reportPreview').scrollTop = 0;
+}
+
+function copyFeedback(message, type) {
+  if (document.getElementById('reportDialog').open) {
+    document.getElementById('copyStatus').textContent = message;
+  } else showToast(message, type);
+}
+
 function copyResult() {
   if (!computeResult().total) { showToast('Önce tanı veya oran ekleyin.'); return; }
-  if (!navigator.clipboard?.writeText) { showToast('Bu tarayıcıda kopyalama kullanılamıyor. JSON veya PDF çıktısını kullanın.', 'error'); return; }
+  if (!navigator.clipboard?.writeText) { copyFeedback('Metni önizlemeden seçip kopyalayın.', 'error'); return; }
   navigator.clipboard.writeText(reportText())
-    .then(()=>showToast('Sonuç ve rapor notu kopyalandı.','success'))
-    .catch(()=>showToast('Kopyalama başarısız. JSON veya PDF çıktısını kullanın.','error'));
+    .then(()=>copyFeedback('Rapor metni kopyalandı.','success'))
+    .catch(()=>copyFeedback('Kopyalama başarısız. Metni önizlemeden seçip kopyalayın.','error'));
 }
 
 // ── JSON RAPOR İNDİR ──
@@ -4114,8 +4150,11 @@ function importReport(input) {
     // Sadece veri kümesinde hâlâ var olan engelleri geri yükle
     const restored = validateSavedSelections(st.sel);
     const dropped = Object.keys(st.sel).length - Object.keys(restored).length;
-    if (dropped && !Object.keys(restored).length) {
+    if (!Object.keys(restored).length) {
       showToast('Dosyada geçerli bir tanı bulunamadı. Mevcut seçimleriniz korundu.', 'error'); input.value=''; return;
+    }
+    if (dropped) {
+      showToast('Bazı kayıtlar geçersiz. Mevcut raporunuz korundu.', 'error'); input.value=''; return;
     }
     pushHistory(true);
     sel = restored;
@@ -4124,8 +4163,7 @@ function importReport(input) {
     restorePatientFields(st.patient);
     renderList(); renderSelPanel(); recalc(); saveSession(); updateWarnings(); syncNotesPrint();
     const n = Object.keys(restored).length;
-    showToast(dropped ? `${n} engel yüklendi (${dropped} geçersiz veya bulunamayan kayıt atlandı).`
-                      : `${n} engel başarıyla yüklendi.`, dropped ? 'info' : 'success');
+    showToast(n + ' engel başarıyla yüklendi.', 'success');
     input.value = '';
   };
   reader.onerror = () => { showToast('Dosya okunamadı.', 'error'); input.value=''; };
