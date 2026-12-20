@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "installCommand": "",
+  "installCommand": "npm ci --omit=dev",
   "buildCommand": "node scripts/build.cjs",
   "outputDirectory": "dist"
 }

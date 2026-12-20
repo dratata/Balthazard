@@ -563,9 +563,10 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
     <h2 id="reportHeading">Rapor önizleme</h2>
     <label class="output-privacy"><input id="previewPrivacy" type="checkbox" onchange="setOutputPrivacy(this.checked)"><span>Hasta bilgilerini ve serbest açıklamaları tüm çıktılardan çıkar</span></label>
     <p id="reportChecks" class="warn-box" hidden></p>
-    <p id="pdfHelp">Android’de yazdırma ekranından “PDF olarak kaydet”i seçin. iPhone’da yazdırma önizlemesindeki paylaş düğmesinden “Dosyalara Kaydet”i seçin.</p>
+    <p id="pdfHelp">PDF cihazınızda oluşturulur ve doğrudan indirilir.</p>
     <div class="report-main-actions">
-      <button class="btn btn-p" id="previewPrintBtn" aria-describedby="pdfHelp" onclick="printFromPreview()">Yazdır / PDF</button>
+      <button class="btn btn-p" id="downloadPdfBtn" aria-describedby="pdfHelp" onclick="downloadReportPdf()">PDF indir</button>
+      <button class="btn btn-o" id="previewPrintBtn" aria-describedby="pdfHelp" onclick="printFromPreview()">Yazdır</button>
       <button class="btn btn-o" autofocus onclick="this.closest('dialog').close()">Kapat</button>
     </div>
     <pre id="reportPreview" tabindex="0"></pre>
@@ -4621,5 +4622,6 @@ window.addEventListener('resize', () => {
 </script>
 <script src="app-ui.js"></script>
 <script src="workspace.js"></script>
+<script src="report-pdf.js"></script>
 </body>
 </html>

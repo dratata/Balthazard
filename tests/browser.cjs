@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const root = path.join(__dirname, '..');
 const output = path.join(root, 'test-results');
 fs.mkdirSync(output, { recursive:true });
-const allowed = { '/':'index.html', '/index.html':'index.html', '/app.css':'app.css', '/app-ui.js':'app-ui.js', '/calculator.js':'calculator.js', '/workspace.js':'workspace.js', '/sw.js':'sw.js', '/icon.svg':'icon.svg', '/manifest.webmanifest':'manifest.webmanifest' };
+const allowed = { '/report-pdf.js':'report-pdf.js', '/pdfmake.min.js':'node_modules/pdfmake/build/pdfmake.min.js', '/vfs_fonts.js':'node_modules/pdfmake/build/vfs_fonts.js', '/':'index.html', '/index.html':'index.html', '/app.css':'app.css', '/app-ui.js':'app-ui.js', '/calculator.js':'calculator.js', '/workspace.js':'workspace.js', '/sw.js':'sw.js', '/icon.svg':'icon.svg', '/manifest.webmanifest':'manifest.webmanifest' };
 const server = http.createServer((request, response) => {
   const file = allowed[new URL(request.url, 'http://localhost').pathname];
   if (!file) { response.writeHead(404); response.end(); return; }
@@ -615,6 +615,13 @@ const server = http.createServer((request, response) => {
       syncNotesPrint();
     });
     await page.locator('#printBtn').click();
+    const directPdfEvent = page.waitForEvent('download', {timeout:15000});
+    await page.locator('#downloadPdfBtn').click();
+    const directPdf = await directPdfEvent;
+    assert.equal(directPdf.suggestedFilename(), 'balthazard-raporu.pdf');
+    const directPath = path.join(output, 'direct-long-report.pdf');
+    await directPdf.saveAs(directPath);
+    assert.equal(fs.readFileSync(directPath).subarray(0,4).toString(), '%PDF');
     await page.locator('#previewPrintBtn').click();
     const longPdf = await page.pdf({preferCSSPageSize:true, path:path.join(output, 'long-mobile-report.pdf')});
     assert.equal(longPdf.subarray(0,4).toString(), '%PDF');
@@ -623,6 +630,10 @@ const server = http.createServer((request, response) => {
     await page.locator('#previewPrivacy').check();
     await page.locator('#previewPrintBtn').click();
     await page.pdf({preferCSSPageSize:true, path:path.join(output,'long-mobile-private.pdf')});
+    await page.locator('#printBtn').click();
+    const privatePdfEvent = page.waitForEvent('download', {timeout:15000});
+    await page.locator('#downloadPdfBtn').click();
+    await (await privatePdfEvent).saveAs(path.join(output,'direct-long-private.pdf'));
     console.log('PASS long mobile reports with and without private notes');
     assert.deepEqual(errors, []);
     await context.close();

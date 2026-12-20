@@ -69,7 +69,7 @@ function setOutputPrivacy(checked) {
   catch { showToast('Çıktı tercihi bu oturumda uygulanır; tarayıcıya kaydedilemedi.', 'info'); }
 }
 
-function downloadContent(content, type, filename) {
+function downloadContent(content, type, filename, revokeDelay = 1000) {
   const url = URL.createObjectURL(new Blob([content], { type }));
   const link = document.createElement('a');
   link.href = url;
@@ -77,7 +77,7 @@ function downloadContent(content, type, filename) {
   document.body.appendChild(link);
   link.click();
   link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), revokeDelay);
 }
 
 function csvCell(value) {
