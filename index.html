@@ -549,8 +549,7 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
 
   <!-- Baskı rapor başlığı (sadece yazdırmada görünür) -->
   <div class="print-header" id="printHeader">
-    <div class="ph-title" id="phTitle">Engelli Sağlık Kurulu — Balthazard Engel Oranı Raporu</div>
-    <div class="ph-sub">Balthazard birleşik oran hesaplama dökümü</div>
+    <div class="ph-title" id="phTitle">Balthazard Engel Oranı Hesaplama Raporu</div>
     <div class="ph-meta" id="phMeta"></div>
   </div>
 
@@ -3521,14 +3520,8 @@ function updatePrintHeader(){
   const meta = document.getElementById('phMeta');
   if (!meta) return;
   if (isPrivatePrint()) { meta.textContent = 'Hasta bilgileri ve serbest açıklamalar çıkarılmış hesaplama dökümü'; return; }
-  const inst = pv('pInst');
-  const date = pv('pDate') || 'Belirtilmedi';
-  const name = pv('pName');
-  const parts = [];
-  if (inst) parts.push(inst);
-  parts.push('Rapor Tarihi: ' + date);
-  if (name) parts.push('Hasta: ' + name);
-  meta.textContent = parts.join('  ·  ');
+  const date = pv('pDate');
+  meta.textContent = date ? 'Rapor tarihi: ' + date.split('-').reverse().join('.') : '';
 }
 
 // ═══════════════════════════════════════════════════
@@ -4024,7 +4017,7 @@ function renderStats(){
   const hi = r.highest;
   body.innerHTML = `
     <div class="stat-cards">
-      <div class="stat-card"><div class="stat-num">${r.total}</div><div class="stat-cap">Toplam engel</div></div>
+      <div class="stat-card><div class="stat-num">${r.total}</div><div class="stat-cap">Toplam engel</div></div>
       <div class="stat-card"><div class="stat-num">%${hi?hi.wp:0}</div><div class="stat-cap">En yüksek tekil (TVE)</div></div>
     </div>
     ${hi?`<div class="stat-line"><strong>En yüksek engel:</strong> ${escapeHTML(hi.name)}${hi.side?` (${hi.side==='L'?'Sol':'Sağ'})`:''}</div>`:''}

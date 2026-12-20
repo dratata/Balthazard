@@ -592,7 +592,11 @@ const server = http.createServer((request, response) => {
     await page.locator('#previewPrintBtn').click();
     assert.equal(await page.evaluate(() => window.printWasPrivate), true);
     assert.equal(await page.locator('#reportDialog').isVisible(), true);
-    const mobilePdf = await page.pdf({format:'A4', printBackground:true});
+    await page.emulateMedia({media:'print'});
+    assert.equal(await page.locator('#statsCard').isVisible(), false);
+    assert.equal(await page.locator('#rbox').evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(255, 255, 255)');
+    const mobilePdf = await page.pdf({preferCSSPageSize:true, printBackground:false, path:path.join(output, 'mobile-pdf.pdf')});
+    await page.emulateMedia({media:'screen'});
     assert.equal(mobilePdf.subarray(0,4).toString(), '%PDF');
     console.log('PASS mobile search, rate editing and private PDF from the preview');
     assert.deepEqual(errors, []);

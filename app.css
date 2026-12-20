@@ -475,3 +475,30 @@
   .selected-rate-label {display:inline;margin-inline-end:5px;}
   #reportDialog {padding:16px;}
 }
+
+@page {
+  size:A4;
+  margin:13mm 14mm 16mm;
+  @bottom-right {
+    content:"Sayfa " counter(page) " / " counter(pages);
+    font:9pt system-ui,sans-serif;
+    color:#334155;
+  }
+}
+
+@media print {
+  #printHeader {text-align:left;border-bottom:1px solid #334155;margin-bottom:12px;}
+  #printHeader .ph-title {font-size:16pt;color:#0f172a;}
+  #printHeader .ph-meta {color:#334155;}
+  #printHeader .ph-meta:empty {display:none;}
+  .result-card .rbox.active {background:#fff!important;color:#0f172a!important;padding:8px;border:1px solid #cbd5e1;transition:none;}
+  .result-card .rbox.active :is(.rpct,.rlabel,.precise-result,.rcls) {color:#0f172a!important;}
+  .result-card .rbox .rpct {font-size:28pt;}
+  .result-card .rbox .rpct-unit {font-size:15pt;}
+  .result-card .rbox.active>* {position:static;}
+  .result-card .rbar-wrap,.result-card .ico,#statsCard {display:none!important;}
+  #mobPanelSon,#mobPanelSon>.card,.selection-card .slist {max-height:none;overflow:visible;}
+  .selection-card .ch,#stepsCard .ch,#notesCard .print-only {break-after:avoid;}
+  #notesCard {break-inside:auto;overflow:visible;}
+  .calculation-step,.sitem {break-inside:avoid;}
+}
