@@ -427,6 +427,10 @@
 }
 @media print { .session-bar,:is(#sessionDialog,#reportDialog) {display:none!important;} }
 
+@media (max-width:640px) {
+  .mob-panel {scroll-margin-top:140px;}
+}
+
 #reportPreviewBtn {grid-column:1/-1;}
 #reportDialog {width:min(620px,94vw);max-height:90dvh;overflow:auto;}
 #reportDialog .output-privacy {margin:14px 0;}

@@ -570,6 +570,8 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
       <button class="btn btn-o" autofocus onclick="this.closest('dialog').close()">Kapat</button>
       <button class="btn btn-o" onclick="this.closest('dialog').close(); window.print()">Yazdır / PDF</button>
       <button class="btn btn-p" onclick="copyResult()">Kopyala</button>
+      <button class="btn btn-o" onclick="exportJSON()">JSON indir</button>
+      <button class="btn btn-o" onclick="exportCSV()">CSV indir</button>
     </div>
   </dialog>
   <dialog id="sessionDialog" aria-labelledby="sessionHeading" class="no-print">
@@ -609,10 +611,10 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
   <!-- MOBİL PANEL SEKMELERİ -->
   <div class="mob-tabs no-print">
     <div class="mob-tabs-inner">
-      <button class="mob-tab-btn active" id="mobTabSec" onclick="mobSwitch('sec')" aria-pressed="true" aria-controls="mobPanelSec">
+      <button class="mob-tab-btn active" id="mobTabSec" onclick="openMobilePanel('sec')" aria-pressed="true" aria-controls="mobPanelSec">
         1. Tanı seçimi
       </button>
-      <button class="mob-tab-btn" id="mobTabSon" onclick="mobSwitch('son')" aria-pressed="false" aria-controls="mobPanelSon">
+      <button class="mob-tab-btn" id="mobTabSon" onclick="openMobilePanel('son')" aria-pressed="false" aria-controls="mobPanelSon">
         2. Sonuç <span class="mob-badge" id="mobBadge" style="display:none">0</span>
       </button>
     </div>
@@ -620,7 +622,7 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
 
   <div class="grid">
     <!-- SOL: Branş + Liste -->
-    <div class="mob-panel mob-active" id="mobPanelSec">
+    <div class="mob-panel mob-active" id="mobPanelSec" tabindex="-1" aria-label="Tanı ve oran girişi">
       <div class="card chooser-card">
         <div class="ch">
           <span class="ico ico-blue" aria-hidden="true">1</span>
@@ -686,7 +688,7 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
     </div>
 
     <!-- SAĞ: Seçili + Sonuç -->
-    <div class="mob-panel" id="mobPanelSon">
+    <div class="mob-panel" id="mobPanelSon" tabindex="-1" aria-label="Hesaplama sonucu">
       <div class="card result-card">
         <div class="ch"><span class="ico ico-blue" aria-hidden="true">2</span>Hesaplama sonucu</div>
         <div class="cb">
@@ -791,7 +793,7 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
     <strong id="mobClsLabel">Engel oranı</strong>
     Balthazard birleşik
   </div>
-  <button class="mob-btn" onclick="mobSwitch(_mobActive==='son'?'sec':'son')">Sonucu gör →</button>
+  <button class="mob-btn" onclick="openMobilePanel(_mobActive==='son'?'sec':'son')">Sonucu gör →</button>
 </div>
 
 <!-- ═══ İŞİTME HESAP ARACI MODALİ ═══ -->
@@ -4054,12 +4056,18 @@ function copyFeedback(message, type) {
   } else showToast(message, type);
 }
 
+function showCopyFallback() {
+  if (!document.getElementById('reportDialog').open) openReportPreview();
+  document.getElementById('reportPreview').focus();
+  copyFeedback('Metni seçip kopyalayabilirsiniz.', 'error');
+}
+
 function copyResult() {
   if (!computeResult().total) { showToast('Önce tanı veya oran ekleyin.'); return; }
-  if (!navigator.clipboard?.writeText) { copyFeedback('Metni önizlemeden seçip kopyalayın.', 'error'); return; }
+  if (!navigator.clipboard?.writeText) { showCopyFallback(); return; }
   navigator.clipboard.writeText(reportText())
     .then(()=>copyFeedback('Rapor metni kopyalandı.','success'))
-    .catch(()=>copyFeedback('Kopyalama başarısız. Metni önizlemeden seçip kopyalayın.','error'));
+    .catch(showCopyFallback);
 }
 
 // ── JSON RAPOR İNDİR ──
@@ -4499,6 +4507,13 @@ function closeScaleGlossary() {
 // MOBİL PANEL YÖNETİMİ
 // ═══════════════════════════════════════════════════
 let _mobActive = 'sec';
+
+function openMobilePanel(panel) {
+  mobSwitch(panel);
+  const target = document.getElementById(panel === 'son' ? 'mobPanelSon' : 'mobPanelSec');
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'start'});
+}
 
 function mobSwitch(panel) {
   _mobActive = panel;
