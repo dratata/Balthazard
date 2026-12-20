@@ -438,3 +438,11 @@
 #reportChecks[hidden] {display:none;}
 #reportPreview {white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;font-family:inherit;line-height:1.6;max-height:45dvh;overflow:auto;padding:14px;border:1px solid var(--card-border);border-radius:10px;margin-bottom:12px;user-select:text;}
 #copyStatus {display:block;margin-bottom:10px;}
+
+#manualMode {margin-bottom:12px;}
+#manualBulk label,.manual-rate-row label {font-size:12px;font-weight:600;color:var(--ink2);}
+#manualBulk input {margin:5px 0;}
+.manual-rate-row {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;margin-bottom:8px;}
+.manual-rate-row input {display:block;margin-top:4px;}
+.manual-rate-row .btn,#addRateRowBtn {min-height:44px;}
+#catalogEntry .search-tools {margin-bottom:10px;}

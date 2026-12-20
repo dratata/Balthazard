@@ -39,11 +39,95 @@ function switchEntryMode(mode) {
   document.getElementById('catalogTab').setAttribute('aria-pressed', String(!manual));
 }
 
+function syncRateRows() {
+  const rows = [...document.getElementById('manualRows').children];
+  rows.forEach((row, index) => {
+    row.querySelector('span').textContent = (index + 1) + '. oran (%)';
+    const remove = row.querySelector('button');
+    remove.setAttribute('aria-label', (index + 1) + '. oranı kaldır');
+    remove.disabled = rows.length === 1;
+  });
+  document.getElementById('addRateRowBtn').disabled = rows.length >= 20;
+}
+
+function addRateRow(value = '', focus = true) {
+  const container = document.getElementById('manualRows');
+  if (container.children.length >= 20) return;
+  const row = document.createElement('div');
+  row.className = 'manual-rate-row';
+  row.innerHTML = '<label><span></span><input type="text" inputmode="decimal" autocomplete="off" aria-describedby="manualError"></label><button type="button" class="btn btn-o">Kaldır</button>';
+  const field = row.querySelector('input');
+  field.value = value;
+  row.querySelector('button').onclick = () => {
+    const next = row.nextElementSibling || row.previousElementSibling;
+    row.remove();
+    syncRateRows();
+    clearManualError();
+    previewManual();
+    next.querySelector('input').focus();
+  };
+  container.appendChild(row);
+  syncRateRows();
+  if (focus) field.focus();
+}
+
+function manualRateFields() {
+  return [...document.querySelectorAll('#manualRows input')];
+}
+
+function manualRateText() {
+  return document.getElementById('manualRowsGroup').hidden
+    ? document.getElementById('manualRates').value
+    : manualRateFields().map(field => field.value.trim()).filter(Boolean).join(';');
+}
+
+function toggleRateRows() {
+  const group = document.getElementById('manualRowsGroup');
+  const bulk = document.getElementById('manualRates');
+  const showRows = group.hidden;
+  if (showRows) {
+    const values = bulk.value.trim() ? bulk.value.split(/[;\n+]/) : [''];
+    if (values.length > 20) {
+      document.getElementById('manualError').textContent = 'Bir defada en fazla 20 oran girin.';
+      return;
+    }
+    document.getElementById('manualRows').replaceChildren();
+    values.forEach(value => addRateRow(value.trim(), false));
+  } else {
+    bulk.value = manualRateText();
+    document.getElementById('manualRows').replaceChildren();
+  }
+  group.hidden = !showRows;
+  document.getElementById('manualBulk').hidden = showRows;
+  bulk.disabled = showRows;
+  const toggle = document.getElementById('manualMode');
+  toggle.setAttribute('aria-expanded', String(showRows));
+  toggle.textContent = showRows ? 'Toplu girişe geç' : 'Oranları tek tek gir';
+  clearManualError();
+  previewManual();
+  (showRows ? manualRateFields()[0] : bulk).focus();
+}
+
+function resetRateDraft() {
+  document.getElementById('manualRates').value = '';
+  const rows = document.getElementById('manualRows');
+  rows.replaceChildren();
+  if (!document.getElementById('manualRowsGroup').hidden) addRateRow('', false);
+  clearManualError();
+}
+
 function addManualRates() {
-  const input = document.getElementById('manualRates');
+  const fields = document.getElementById('manualRowsGroup').hidden
+    ? [document.getElementById('manualRates')] : manualRateFields();
+  const input = fields.find(field => field.value.trim() && BalthazardMath.percentage(field.value) === null) || fields[0];
   const error = document.getElementById('manualError');
   let rates;
-  try { rates = BalthazardMath.parseRates(input.value); }
+  try {
+    if (fields.length && !document.getElementById('manualRowsGroup').hidden && fields.some(field => /[;+]/.test(field.value))) {
+      throw new Error('Her satıra bir oran girin veya toplu girişe geçin.');
+    }
+    rates = BalthazardMath.parseRates(manualRateText());
+  }
   catch (reason) { error.textContent = reason.message; input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
   const name = document.getElementById('manualName').value.trim().slice(0, 120);
   const branch = BRANCHES.find(item => item.id === document.getElementById('manualBranch').value)?.label || 'Manuel TVE';
@@ -55,17 +139,15 @@ function addManualRates() {
     sel[id] = { name:name ? name + (rates.length > 1 ? ` (${index + 1})` : '') : defaultName,
       branch, sub:'Manuel TVE girişi', rt:'whole', rp:rate, manual:true };
   });
-  input.value = '';
-  error.textContent = '';
-  input.removeAttribute('aria-invalid');
+  resetRateDraft();
   renderList(); renderSelPanel(); recalc(); saveSession();
-  input.focus();
+  (manualRateFields()[0] || input).focus();
   showToast(`${rates.length} oran hesaba eklendi.`, 'success');
 }
 
 function clearManualError() {
   document.getElementById('manualError').textContent = '';
-  document.getElementById('manualRates').removeAttribute('aria-invalid');
+  document.querySelectorAll('#manualForm [aria-invalid]').forEach(field => field.removeAttribute('aria-invalid'));
 }
 
 function editSelectedRate(id, input) {
@@ -118,7 +200,7 @@ function clearDrafts() {
   for (const id of ['manualName','manualRates','manualBranch','libraryTitle','librarySearch']) {
     document.getElementById(id).value = '';
   }
-  clearManualError();
+  resetRateDraft();
   document.querySelectorAll('.hfq input').forEach(input => { input.value = ''; });
   document.querySelectorAll('.patient-print-value,#phMeta').forEach(node => { node.textContent = ''; });
   invalidateHearingResult();
@@ -126,7 +208,7 @@ function clearDrafts() {
 
 function newReport() {
   const hasData = Object.keys(sel).length || PATIENT_FIELDS.some(id => id !== 'pDate' && document.getElementById(id).value) || calcOptions.age65
-    || ['manualName','manualRates','manualBranch','search'].some(id => document.getElementById(id).value);
+    || manualRateText() || ['manualName','manualBranch','search'].some(id => document.getElementById(id).value);
   if (!hasData) return;
   pushHistory(true);
   sel = {};
@@ -134,6 +216,9 @@ function newReport() {
   comparisonBaseline = null;
   restorePatientFields(Object.fromEntries(PATIENT_FIELDS.map(id => [id, ''])));
   setLocalReportDate();
+  resetRateDraft();
+  document.getElementById('manualName').value = '';
+  document.getElementById('manualBranch').value = '';
   resetFilters();
   renderSelPanel(); recalc(); syncNotesPrint(); saveSession();
   mobSwitch('sec');
@@ -446,13 +531,13 @@ function projectedResult(result, skip, extra) {
 }
 
 function previewManual(result = computeResult()) {
-  const input = document.getElementById('manualRates');
+  const text = manualRateText();
   const output = document.getElementById('manualPreview');
   if (!output) return;
   output.textContent = '';
-  if (!input.value.trim()) return;
+  if (!text.trim() || manualRateFields().some(field => /[;+]/.test(field.value))) return;
   let rates;
-  try { rates = BalthazardMath.parseRates(input.value); } catch { return; }
+  try { rates = BalthazardMath.parseRates(text); } catch { return; }
   output.textContent = 'Eklenirse ' + projectedResult(result, '', rates);
 }
 

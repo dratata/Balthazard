@@ -20,7 +20,7 @@ function app() {
       querySelectorAll() { return []; },
       addEventListener() {},
       getElementById(id) {
-        if (!elements.has(id)) elements.set(id, { value:'', style:{}, setAttribute() {}, removeAttribute() {} });
+        if (!elements.has(id)) elements.set(id, { value:'', hidden:id === 'manualRowsGroup', style:{}, replaceChildren() {}, setAttribute() {}, removeAttribute() {} });
         return elements.get(id);
       },
     },

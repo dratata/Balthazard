@@ -637,10 +637,17 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
           <section id="manualEntry" class="manual-entry no-print" hidden aria-labelledby="manualHeading">
             <h3 id="manualHeading">Oranlar elinizde mi?</h3>
             <p>Rapordaki tüm vücut engel (TVE) oranlarını doğrudan birleştirin.</p>
+            <button id="manualMode" type="button" class="btn btn-o" aria-expanded="false" aria-controls="manualRowsGroup" onclick="toggleRateRows()">Oranları tek tek gir</button>
             <form id="manualForm" onsubmit="event.preventDefault();addManualRates()">
+              <div id="manualBulk">
               <label for="manualRates">Oran veya oranlar (%)</label>
               <input id="manualRates" oninput="previewManual()" type="text" inputmode="text" placeholder="Örn. 40; 20; 12,5" required autocomplete="off" aria-describedby="manualHint manualError">
               <div class="manual-hint" id="manualHint">Oranları ; ile ayırın. Ondalık için virgül veya nokta kullanabilirsiniz.</div>
+              </div>
+              <div id="manualRowsGroup" hidden>
+                <div id="manualRows" role="group" aria-label="TVE oranları" oninput="clearManualError(); previewManual()"></div>
+                <button id="addRateRowBtn" type="button" class="btn btn-o" onclick="addRateRow()">Oran satırı ekle</button>
+              </div>
               <label for="manualName">Açıklama <span class="optional">İsteğe bağlı</span></label>
               <input id="manualName" type="text" maxlength="120" placeholder="Örn. Kurul raporundaki oranlar" autocomplete="off">
               <label for="manualBranch">Branş <span class="optional">İsteğe bağlı</span></label>
@@ -653,14 +660,6 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
             <p class="manual-hint">Bölgesel oranları TVE'ye dönüştürmek için “Tanıdan seç” bölümünü kullanın. Aynı kaybı hem tanıdan hem manuel olarak eklemeyin.</p>
           </section>
           <section id="catalogEntry" aria-label="Tanı kataloğu">
-          <span class="field-caption no-print" id="branchCaption">Branş</span>
-          <div class="btabs no-print" id="branchTabs" role="group" aria-labelledby="branchCaption"></div>
-          <select class="mobile-branch-select no-print" id="mobileBranchSelect" aria-label="Branş seçin" onchange="switchBranch(this.value)"></select>
-          <div id="hearingBtn" class="no-print" style="display:none;margin-bottom:10px">
-            <button class="btn btn-o" style="width:100%;justify-content:center;gap:8px" onclick="openHearing()">
-              🦻 İşitme Hesap Aracı (Tablo 1 &amp; 2)
-            </button>
-          </div>
           <div class="search-tools no-print">
           <div class="swrap">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6.5" cy="6.5" r="4"/><path d="M11 11l2.5 2.5" stroke-linecap="round"/></svg>
@@ -668,6 +667,14 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
             <button class="sclear" id="sclear" onclick="clearSearch()" title="Aramayı temizle" aria-label="Aramayı temizle">×</button>
           </div>
           <select class="category-filter" id="categoryFilter" aria-label="Tanı kategorisi" onchange="changeCategory()"><option value="">Tüm kategoriler</option></select>
+          </div>
+          <span class="field-caption no-print" id="branchCaption">Branş</span>
+          <div class="btabs no-print" id="branchTabs" role="group" aria-labelledby="branchCaption"></div>
+          <select class="mobile-branch-select no-print" id="mobileBranchSelect" aria-label="Branş seçin" onchange="switchBranch(this.value)"></select>
+          <div id="hearingBtn" class="no-print" style="display:none;margin-bottom:10px">
+            <button class="btn btn-o" style="width:100%;justify-content:center;gap:8px" onclick="openHearing()">
+              🦻 İşitme Hesap Aracı (Tablo 1 &amp; 2)
+            </button>
           </div>
           <div class="filter-line no-print">
           <label class="allbranch-row" id="allBranchRow">
@@ -793,7 +800,7 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
     <strong id="mobClsLabel">Engel oranı</strong>
     Balthazard birleşik
   </div>
-  <button class="mob-btn" onclick="openMobilePanel(_mobActive==='son'?'sec':'son')">Sonucu gör →</button>
+  <button class="mob-btn" onclick="_mobActive === 'son' ? openReportPreview() : openMobilePanel('son')">Sonucu gör →</button>
 </div>
 
 <!-- ═══ İŞİTME HESAP ARACI MODALİ ═══ -->
@@ -4518,7 +4525,7 @@ function openMobilePanel(panel) {
 function mobSwitch(panel) {
   _mobActive = panel;
   const mobileAction = document.querySelector('#mobResultBar .mob-btn');
-  if (mobileAction) mobileAction.textContent = panel === 'son' ? '+ Tanı / oran' : 'Sonucu gör →';
+  if (mobileAction) mobileAction.textContent = panel === 'son' ? 'Raporu önizle' : 'Sonucu gör →';
   const isMob = window.innerWidth <= 640;
   const panSec = document.getElementById('mobPanelSec');
   const panSon = document.getElementById('mobPanelSon');

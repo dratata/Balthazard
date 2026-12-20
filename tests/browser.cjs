@@ -241,7 +241,7 @@ const server = http.createServer((request, response) => {
     await page.locator('#manualTab').click();
     await page.locator('#manualRates').fill('40; 20');
     assert.match(await page.locator('#manualPreview').innerText(), /%52/);
-    await page.locator('#manualForm button').click();
+    await page.locator('#manualForm button[type=submit]').click();
     assert.equal(await page.locator('#rpctVal').innerText(), '52');
     assert.equal(await page.locator('#preciseResult').innerText(), '%52');
     await page.locator('#trial summary').click();
@@ -277,12 +277,12 @@ const server = http.createServer((request, response) => {
     await page.locator('#pDate').fill('2026-10-25');
     assert.equal(await page.locator('#rpctVal').innerText(), '64');
     await page.locator('#manualRates').fill('12,5');
-    await page.locator('#manualForm button').click();
+    await page.locator('#manualForm button[type=submit]').click();
     assert.equal(await page.locator('#preciseResult').innerText(), '%68,5');
     assert.equal(await page.locator('#rpctVal').innerText(), '69');
     const countBefore = await page.locator('#selCount').innerText();
     await page.locator('#manualRates').fill('20;101');
-    await page.locator('#manualForm button').click();
+    await page.locator('#manualForm button[type=submit]').click();
     assert.equal(await page.locator('#selCount').innerText(), countBefore);
     assert.match(await page.locator('#manualError').innerText(), /0–100/);
     await page.locator('#manualRates').fill('');
@@ -328,7 +328,7 @@ const server = http.createServer((request, response) => {
     await page.locator('#manualTab').click();
     await page.locator('#manualRates').fill('10');
     const offlineCount = Number(await page.locator('#selCount').innerText());
-    await page.locator('#manualForm button').click();
+    await page.locator('#manualForm button[type=submit]').click();
     assert.equal(Number(await page.locator('#selCount').innerText()), offlineCount + 1);
     assert.equal(await page.locator('#connectionStatus').isVisible(), true);
     await context.setOffline(false);
@@ -338,7 +338,7 @@ const server = http.createServer((request, response) => {
     await page.locator('#manualTab').click();
     await page.locator('#manualName').fill('PRIVATE_DESCRIPTION');
     await page.locator('#manualRates').fill('40;20');
-    await page.locator('#manualForm button').click();
+    await page.locator('#manualForm button[type=submit]').click();
     await page.locator('#patientDetails summary').click();
     await page.locator('#pName').fill('PRIVATE_PATIENT');
     await page.locator('#notesCard summary').click();
@@ -481,7 +481,7 @@ const server = http.createServer((request, response) => {
     await page.getByRole('button',{name:'Yeni hesap',exact:true}).click();
     await page.locator('#manualTab').click();
     await page.locator('#manualRates').fill('50');
-    await page.locator('#manualForm button').click();
+    await page.locator('#manualForm button[type=submit]').click();
     if (!(await page.locator('#patientDetails').evaluate(details => details.open))) await page.locator('#patientDetails summary').click();
     await page.locator('#pDOB').fill('1940-01-01');
     await page.locator('#pDate').fill('');
@@ -518,7 +518,7 @@ const server = http.createServer((request, response) => {
     await page.locator('#manualTab').click();
     await page.locator('#manualName').fill('PRIVATE_EXAMPLE');
     await page.locator('#manualRates').fill('30');
-    await page.locator('#manualForm button').click();
+    await page.locator('#manualForm button[type=submit]').click();
     await page.locator('#patientDetails summary').click();
     await page.locator('.privacy-note button').click();
     assert.doesNotMatch(await page.evaluate(() => localStorage.getItem(LS_KEY)), /PRIVATE_EXAMPLE/);
@@ -544,6 +544,26 @@ const server = http.createServer((request, response) => {
     assert.equal(await page.locator('#undoBtn').isDisabled(),true);
     assert.equal(await page.locator('#redoBtn').isDisabled(),true);
     console.log('PASS session end, failure recovery and retained explicit archive');
+    await page.setViewportSize({width:320, height:844});
+    await page.locator('#mobTabSec').click();
+    await page.locator('#manualTab').click();
+    await page.locator('#manualRates').fill('40; 20,5');
+    await page.locator('#manualMode').click();
+    const rateFields = page.locator('#manualRows input');
+    assert.deepEqual(await rateFields.evaluateAll(fields => fields.map(field => field.value)), ['40','20,5']);
+    await page.locator('#addRateRowBtn').click();
+    await rateFields.nth(2).fill('101');
+    await page.locator('#manualForm button[type=submit]').click();
+    assert.equal(await rateFields.nth(2).getAttribute('aria-invalid'), 'true');
+    assert.equal(await page.locator('#selCount').innerText(), '0');
+    await page.getByRole('button', {name:'3. oranı kaldır'}).click();
+    assert.match(await page.locator('#manualPreview').innerText(), /%52,3/);
+    await page.locator('#manualForm button[type=submit]').click();
+    await page.locator('#mobResultBar .mob-btn').click();
+    await page.locator('#mobResultBar .mob-btn').click();
+    assert.match(await page.locator('#reportPreview').innerText(), /%52,3/);
+    await page.keyboard.press('Escape');
+    console.log('PASS 320px individual rate entry, invalid row protection and direct report preview');
     assert.deepEqual(errors, []);
     await context.close();
   } finally {
