@@ -208,9 +208,9 @@ header{
 .ditem.sel .rbadge{background:var(--brand-bg);color:var(--brand);border-color:var(--brand-ring);}
 
 .pctl{display:flex;align-items:center;gap:3px;flex-shrink:0;margin-top:1px;}
-.pctl input[type=number]{width:58px;border:1.5px solid var(--card-border);border-radius:var(--radius-xs);padding:4px 4px;font-size:.8rem;text-align:center;outline:none;font-family:inherit;color:var(--ink);background:var(--card);transition:border-color .15s,box-shadow .15s;font-variant-numeric:tabular-nums;}
-.pctl input[type=number]:focus{border-color:var(--brand-l);box-shadow:var(--ring);}
-.pctl input[type=number]:disabled{background:var(--bg);color:var(--ink4);}
+.pctl input{width:58px;border:1.5px solid var(--card-border);border-radius:var(--radius-xs);padding:4px 4px;font-size:.8rem;text-align:center;outline:none;font-family:inherit;color:var(--ink);background:var(--card);transition:border-color .15s,box-shadow .15s;font-variant-numeric:tabular-nums;}
+.pctl input:focus{border-color:var(--brand-l);box-shadow:var(--ring);}
+.pctl input:disabled{background:var(--bg);color:var(--ink4);}
 .psign{font-size:.7rem;color:var(--ink3);font-weight:600;}
 
 /* side buttons */
@@ -310,7 +310,7 @@ header{
 /* ── BILATERAL SEPARATE INPUTS ── */
 .bilat-pctl{flex-direction:column;align-items:flex-end;gap:3px;}
 .bilat-row{display:flex;align-items:center;gap:3px;}
-.bilat-row input[type=number]{width:54px;}
+.bilat-row input{width:54px;}
 
 .cath-romtag{margin-left:auto;font-size:.6rem;color:var(--purple);background:var(--purple-bg);border:1px solid color-mix(in srgb,var(--purple) 30%,transparent);border-radius:5px;padding:0 6px;font-weight:600;letter-spacing:.01em;}
 
@@ -449,7 +449,7 @@ header{
 .btn:focus-visible,.btab:focus-visible,.sidebtn:focus-visible,.catjump-btn:focus-visible,
 .mob-tab-btn:focus-visible,.sdel:focus-visible,.hmodal-close:focus-visible,.mob-btn:focus-visible,
 .ditem input[type=checkbox]:focus-visible,.allbranch-row input:focus-visible,
-.pctl input[type=number]:focus-visible,.scale-badge:focus-visible{
+.pctl input:focus-visible,.scale-badge:focus-visible{
   outline:2px solid var(--brand);outline-offset:2px;border-radius:7px;
 }
 header .hbadge:focus-visible{outline:2px solid #fff;outline-offset:2px;}
@@ -724,9 +724,9 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
           <p class="result-footnote">Nihai değerlendirme sağlık kuruluna aittir.</p>
         </div>
       </div>
-      <div class="card">
+      <div class="card selection-card">
         <div class="ch">
-          <div class="selected-heading">Seçilen tanılar <span class="cbadge" id="selCount">0</span>
+          <div class="selected-heading" id="selectedHeading" tabindex="-1">Seçilen tanılar <span class="cbadge" id="selCount">0</span>
           <button class="text-button no-print" id="clearBtn" onclick="clearAll()">Temizle</button></div>
         </div>
         <div class="selection-history no-print">
@@ -795,12 +795,13 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
 
 <!-- ═══ MOBİL ALT SONUÇ ÇUBUĞU ═══ -->
 <div class="mob-result-bar no-print" id="mobResultBar" style="display:none">
-  <div class="mob-pct" id="mobPct">%0</div>
+  <div class="mob-pct" id="mobPct" aria-label="Birleşik engel oranı">%0</div>
   <div class="mob-label">
     <strong id="mobClsLabel">Engel oranı</strong>
     Balthazard birleşik
   </div>
-  <button class="mob-btn" onclick="_mobActive === 'son' ? openReportPreview() : openMobilePanel('son')">Sonucu gör →</button>
+  <button class="mob-btn mob-edit-btn" onclick="openSelectedRates()">Oranları düzenle</button>
+  <button class="mob-btn" id="mobPrimaryAction" onclick="_mobActive === 'son' ? openReportPreview() : openMobilePanel('son')">Sonucu gör →</button>
 </div>
 
 <!-- ═══ İŞİTME HESAP ARACI MODALİ ═══ -->
@@ -3667,14 +3668,14 @@ function buildItemHtml(it, q, branchId) {
         <span class="pctl bilat-pctl" onclick="event.stopPropagation()">
           <div class="bilat-row">
             <button class="sidebtn ${selL?'active':''}" id="side_${it.id}_L" aria-pressed="${selL}" aria-label="${escapeHTML(it.name)} · Sol" onclick="toggleItemSide('${it.id}','L','${branchId||curBranch}')">Sol</button>
-            <input type="number" min="0" max="100" step="0.01" value="${rpL}" id="pct_${it.id}_L"
+            <input type="text" inputmode="decimal" enterkeyhint="done" onkeydown="if(event.key==='Enter') this.blur()" value="${rpL}" id="pct_${it.id}_L"
               ${selL?'':'disabled'}
               aria-label="${escapeHTML(it.name)} · Sol oranı" onchange="updateSideRp('${it.id}','L',this.value)"/>
             <span class="psign">%</span>
           </div>
           <div class="bilat-row">
             <button class="sidebtn ${selR?'active':''}" id="side_${it.id}_R" aria-pressed="${selR}" aria-label="${escapeHTML(it.name)} · Sağ" onclick="toggleItemSide('${it.id}','R','${branchId||curBranch}')">Sağ</button>
-            <input type="number" min="0" max="100" step="0.01" value="${rpR}" id="pct_${it.id}_R"
+            <input type="text" inputmode="decimal" enterkeyhint="done" onkeydown="if(event.key==='Enter') this.blur()" value="${rpR}" id="pct_${it.id}_R"
               ${selR?'':'disabled'}
               aria-label="${escapeHTML(it.name)} · Sağ oranı" onchange="updateSideRp('${it.id}','R',this.value)"/>
             <span class="psign">%</span>
@@ -3693,7 +3694,7 @@ function buildItemHtml(it, q, branchId) {
         </div>
         <span class="rbadge">${chain.title}</span>
         <span class="pctl" onclick="event.stopPropagation()">
-          <input type="number" min="0" max="100" step="0.01" value="${rp}" id="pct_${it.id}"
+          <input type="text" inputmode="decimal" enterkeyhint="done" onkeydown="if(event.key==='Enter') this.blur()" value="${rp}" id="pct_${it.id}"
             ${isSel?'':'disabled'}
             aria-label="${escapeHTML(it.name)} · Engel oranı" onchange="updateRp('${it.id}',this.value)"/>
           <span class="psign">%</span>
@@ -3875,7 +3876,7 @@ function renderSelPanel(preserveRows = false) {
             ${sideLabel?`<span class="side-badge side-${it.side}">${sideLabel}</span> `:''}${escapeHTML(it.name)}
             <span class="sbranch" style="border-left:2px solid ${branchColor};">${escapeHTML(it.branch)}</span>
           </div>
-          <label class="selected-rate no-print"><input type="number" id="selected_pct_${id}" min="0" max="100" step="0.01" inputmode="decimal" value="${it.rp}" ${id.startsWith('hearing_calc_') ? 'readonly title="İşitme aracından hesaplanan oran; değiştirmek için ölçümleri yeniden hesaplayın."' : ''} aria-label="${escapeHTML(it.name)}${sideLabel ? ' · ' + sideLabel : ''} · Seçili oran" onchange="editSelectedRate('${id}',this)"><span>%</span></label>
+          <label class="selected-rate no-print"><input type="text" id="selected_pct_${id}" inputmode="decimal" enterkeyhint="done" onkeydown="if(event.key==='Enter') this.blur()" value="${it.rp}" ${id.startsWith('hearing_calc_') ? 'readonly title="İşitme aracından hesaplanan oran; değiştirmek için ölçümleri yeniden hesaplayın."' : ''} aria-label="${escapeHTML(it.name)}${sideLabel ? ' · ' + sideLabel : ''} · Seçili oran" onchange="editSelectedRate('${id}',this)"><span>%</span></label>
           <span class="sitem-rp print-rate">%${formatPercent(it.rp)}</span>
           <button class="sdel" onclick="removeItem('${id}')" title="Kaldır" aria-label="${escapeHTML(it.name)}${sideLabel ? ' · ' + sideLabel : ''} tanısını kaldır">
             <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg>
@@ -4030,11 +4031,17 @@ function reportText(result = computeResult()) {
   const state = outputState();
   const value = id => state.patient[id] || '—';
   return [
+    'Balthazard hesap raporu',
+    `Hesaplanan birleşik oran: %${formatPercent(result.raw)} · Tam sayıya yuvarlanmış: %${result.final}`,
+    '',
     ...(outputPreferences.hideIdentity ? ['Hasta bilgileri ve serbest açıklamalar çıkarıldı.'] : [`Hasta: ${value('pName')}`, `Rapor: ${value('pDate')}`, `Hekim: ${value('pDoc')}`]), '', 'Seçili tanılar / oranlar:',
     ...result.items.map(item => `• ${state.sel[item.id].name}${item.side ? ' (' + (item.side === 'L' ? 'Sol' : 'Sağ') + ')' : ''} (${item.branch}): ` + chainSteps(item.rt,item.rp).map(step => `${step.l} %${formatPercent(step.p)}`).join(' → ')),
+    '', 'Hesaplama adımları',
+    ...result.steps.map((step, index) =>
+      (index + 1) + '. Kalan %' + formatPercent(step.remaining) + ' × TVE %' + formatPercent(step.rate)
+      + ' = ' + formatPercent(step.contribution) + ' puan katkı · Birleşik %' + formatPercent(step.cumulative)),
     '', `Yaş eki öncesi: %${formatPercent(result.base)}`,
     `65+ yaş eki: ${result.ageApplied ? 'Uygulandı · +' + formatPercent(result.ageContribution) + ' yüzde puan' : 'Uygulanmadı'}`,
-    `Hesaplanan birleşik oran: %${formatPercent(result.raw)}`, `Tam sayıya yuvarlanmış: %${result.final}`,
     getClass(result.final).label,
     ...(state.patient.pNotes.trim() ? ['', 'Kurul notu: ' + state.patient.pNotes.trim()] : []),
   ].join('\n');
@@ -4515,6 +4522,13 @@ function closeScaleGlossary() {
 // ═══════════════════════════════════════════════════
 let _mobActive = 'sec';
 
+function openSelectedRates() {
+  mobSwitch('son');
+  const heading = document.getElementById('selectedHeading');
+  heading.focus({preventScroll:true});
+  heading.scrollIntoView({block:'start'});
+}
+
 function openMobilePanel(panel) {
   mobSwitch(panel);
   const target = document.getElementById(panel === 'son' ? 'mobPanelSon' : 'mobPanelSec');
@@ -4524,7 +4538,7 @@ function openMobilePanel(panel) {
 
 function mobSwitch(panel) {
   _mobActive = panel;
-  const mobileAction = document.querySelector('#mobResultBar .mob-btn');
+  const mobileAction = document.getElementById('mobPrimaryAction');
   if (mobileAction) mobileAction.textContent = panel === 'son' ? 'Raporu önizle' : 'Sonucu gör →';
   const isMob = window.innerWidth <= 640;
   const panSec = document.getElementById('mobPanelSec');

@@ -162,8 +162,8 @@
   .dname-title {font-size:14px;line-height:1.5;font-weight:500;}
   .dsub {font-size:12px;line-height:1.65;margin-top:5px;color:var(--ink3);}
   .rbadge {font-size:10px;padding:3px 6px;}
-  .pctl input[type=number] {width:54px;min-height:34px;font-size:13px;border-width:1px;}
-  .pctl input[type=number]:disabled {color:var(--ink3);}
+  .pctl input {width:54px;min-height:34px;font-size:13px;border-width:1px;}
+  .pctl input:disabled {color:var(--ink3);}
   .sidebtn {min-width:40px;min-height:34px;justify-content:center;font-size:12px;border-width:1px;font-weight:600;}
   .sidebtn.active {background:#245fd3;border-color:#245fd3;box-shadow:none;}
   .bilat-row {gap:4px;}
@@ -347,7 +347,7 @@
     .rbadge {display:none;}
     .pctl {margin-left:auto;}
     .bilat-pctl {width:100%;flex-direction:row;justify-content:flex-end;gap:12px;}
-    .pctl input[type=number] {font-size:16px;min-height:38px;}
+    .pctl input {font-size:16px;min-height:38px;}
     .sidebtn {min-height:38px;}
     .filter-line {margin:9px 0 12px;}
     .filter-line .allbranch-row {font-size:11px;gap:5px;}
@@ -380,7 +380,7 @@
   .calculation-step p,.rounding-note {font-size:10px;line-height:1.6;color:#475569;}
   .step-index {font-weight:bold;}
   .age-step {padding:8px;background:#eff6ff!important;font-size:11px;}
-  .method-card {break-inside:auto;}
+  .method-card,.selection-card {break-inside:auto;}
   .method-card>#stepsCard,#stepsCard {break-inside:auto;}
   .private-report .patient-card,.private-report #notesCard {display:none!important;}
 }
@@ -446,3 +446,20 @@
 .manual-rate-row input {display:block;margin-top:4px;}
 .manual-rate-row .btn,#addRateRowBtn {min-height:44px;}
 #catalogEntry .search-tools {margin-bottom:10px;}
+
+@media (max-width:640px) {
+  #selectedHeading {scroll-margin-top:160px;}
+  .sitem-top {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;}
+  .sitem-top .sname {grid-column:1/-1;}
+  .sitem-top .sdel,.sitem-top .selected-rate input,.mob-result-bar .mob-btn {min-height:44px;}
+  .sitem-top .sdel {min-width:44px;}
+  .mob-result-bar {gap:8px;padding-inline:10px;}
+  .mob-result-bar .mob-label {display:none;}
+  .mob-result-bar .mob-pct {margin-inline-end:auto;}
+  .mob-result-bar .mob-btn {padding-inline:10px;white-space:normal;}
+  .mob-result-bar .mob-edit-btn {color:var(--ink);background:var(--card);border:1px solid var(--card-border);}
+}
+@media print {
+  .sitem-top {display:flex;}
+  .sitem-top .sname {flex:1;}
+}
