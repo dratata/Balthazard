@@ -309,15 +309,37 @@ function undoLibraryDeletion() {
   } catch { libraryError('Kayıt geri yüklenemedi. Pencereyi kapatmadan tekrar deneyin.'); }
 }
 
+function renderPrintSelections() {
+  const { items } = computeResult();
+  const rows = items.map(item => {
+    const row = document.createElement('tr');
+    const diagnosis = document.createElement('th');
+    diagnosis.scope = 'row';
+    diagnosis.textContent = item.name + (item.side ? (item.side === 'L' ? ' · Sol' : ' · Sağ') : '');
+    const branch = document.createElement('small');
+    branch.textContent = item.branch;
+    diagnosis.append(branch);
+    const conversion = row.insertCell();
+    conversion.textContent = chainSteps(item.rt, item.rp)
+      .map(step => step.l + ' %' + formatPercent(step.p)).join(' → ');
+    row.insertCell().textContent = '%' + formatPercent(item.wp);
+    row.prepend(diagnosis);
+    return row;
+  });
+  document.getElementById('printSelectionRows').replaceChildren(...rows);
+}
+
 function beginReportPrint() {
   printingReport = true;
   document.body.classList.toggle('private-report', outputPreferences.hideIdentity);
+  renderPrintSelections();
   renderSelPanel(); recalc(); updatePrintHeader();
 }
 
 function endReportPrint() {
   printingReport = false;
   document.body.classList.remove('private-report');
+  document.getElementById('printSelectionRows').replaceChildren();
   renderSelPanel(); recalc();
 }
 

@@ -591,14 +591,39 @@ const server = http.createServer((request, response) => {
     });
     await page.locator('#previewPrintBtn').click();
     assert.equal(await page.evaluate(() => window.printWasPrivate), true);
-    assert.equal(await page.locator('#reportDialog').isVisible(), true);
+    assert.equal(await page.locator('#reportDialog').isVisible(), false);
     await page.emulateMedia({media:'print'});
     assert.equal(await page.locator('#statsCard').isVisible(), false);
     assert.equal(await page.locator('#rbox').evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(255, 255, 255)');
     const mobilePdf = await page.pdf({preferCSSPageSize:true, printBackground:false, path:path.join(output, 'mobile-pdf.pdf')});
-    await page.emulateMedia({media:'screen'});
+    await page.emulateMedia({media:null});
     assert.equal(mobilePdf.subarray(0,4).toString(), '%PDF');
     console.log('PASS mobile search, rate editing and private PDF from the preview');
+
+    await page.locator('#printBtn').click();
+    await page.locator('#previewPrivacy').uncheck();
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => {
+      for (let i = 1; i <= 40; i++) {
+        sel['manual_' + i + '_0'] = {name:'TANI-' + String(i).padStart(3,'0'), branch:'Manuel TVE', rt:'whole', rp:i, manual:true};
+      }
+      const notes = document.getElementById('pNotes');
+      notes.value = Array.from({length:110}, (_, i) =>
+        'NOT-' + String(i + 1).padStart(3,'0') + ' Kontrol ve değerlendirme notu.').join('\n');
+      renderSelPanel();
+      recalc();
+      syncNotesPrint();
+    });
+    await page.locator('#printBtn').click();
+    await page.locator('#previewPrintBtn').click();
+    const longPdf = await page.pdf({preferCSSPageSize:true, path:path.join(output, 'long-mobile-report.pdf')});
+    assert.equal(longPdf.subarray(0,4).toString(), '%PDF');
+    assert.equal(await page.locator('#printSelectionRows tr').count(), 0);
+    await page.locator('#printBtn').click();
+    await page.locator('#previewPrivacy').check();
+    await page.locator('#previewPrintBtn').click();
+    await page.pdf({preferCSSPageSize:true, path:path.join(output,'long-mobile-private.pdf')});
+    console.log('PASS long mobile reports with and without private notes');
     assert.deepEqual(errors, []);
     await context.close();
   } finally {

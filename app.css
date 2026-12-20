@@ -502,3 +502,25 @@
   #notesCard {break-inside:auto;overflow:visible;}
   .calculation-step,.sitem {break-inside:avoid;}
 }
+
+.print-selections,.notes-print-section {display:none;}
+@media print {
+  .selection-card {display:none!important;}
+  .print-selections {display:block;margin:0 0 12px;}
+  .print-selections table {width:100%;table-layout:fixed;border-collapse:collapse;font-size:10pt;line-height:1.35;}
+  .print-selections caption {text-align:left;font-weight:700;padding-bottom:6px;break-after:avoid;}
+  .print-selections thead {display:table-header-group;}
+  .print-selections tr {break-inside:avoid;}
+  .print-selections :is(th,td) {border-bottom:1px solid #cbd5e1;padding:6px 8px;vertical-align:top;overflow-wrap:anywhere;}
+  .print-selections th {text-align:left;}
+  .print-selections thead th {background:#f1f5f9;}
+  .print-selections th:first-child {width:48%;}
+  .print-selections :is(th,td):last-child {width:13%;text-align:right;}
+  .print-selections small {display:block;color:#475569;font-weight:400;}
+  .calculation-step {padding:5px 0;}
+  main.wrap>.grid {display:block;}
+  #notesCard,.private-report #printNotesSection {display:none!important;}
+  #printNotesSection:not([hidden]) {display:block;margin-top:12px;}
+  #printNotesSection h2 {font-size:11pt;margin:0 0 6px;break-after:avoid;}
+  #notesPrint {orphans:3;widows:3;overflow-wrap:anywhere;word-break:normal;}
+}

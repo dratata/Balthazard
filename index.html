@@ -565,7 +565,7 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
     <p id="reportChecks" class="warn-box" hidden></p>
     <p id="pdfHelp">PDF oluşturmak için yazdırma ekranında “PDF olarak kaydet” seçeneğini kullanın.</p>
     <div class="report-main-actions">
-      <button class="btn btn-p" id="previewPrintBtn" aria-describedby="pdfHelp" onclick="window.print()">Yazdır / PDF</button>
+      <button class="btn btn-p" id="previewPrintBtn" aria-describedby="pdfHelp" onclick="printFromPreview()">Yazdır / PDF</button>
       <button class="btn btn-o" autofocus onclick="this.closest('dialog').close()">Kapat</button>
     </div>
     <pre id="reportPreview" tabindex="0"></pre>
@@ -740,6 +740,14 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
         </div>
       </div>
 
+      <section class="print-selections" aria-label="Seçilen tanılar ve oranlar">
+        <table>
+          <caption>Seçilen tanılar ve oranlar</caption>
+          <thead><tr><th scope="col">Tanı / branş</th><th scope="col">Girilen oran ve dönüşüm</th><th scope="col">TVE</th></tr></thead>
+          <tbody id="printSelectionRows"></tbody>
+        </table>
+      </section>
+
       <div id="warnBox" class="warn-box" role="status" style="display:none"></div>
 
       <details class="card disclosure-card method-card" id="methodDetails">
@@ -765,13 +773,16 @@ a:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
 
       <details class="card disclosure-card notes-card" id="notesCard">
         <summary class="disclosure-title">Rapor notu / kurul açıklaması</summary>
-        <div class="print-only">Kurul Kararı / Açıklama</div>
         <div class="cb">
           <label class="field-caption no-print" for="pNotes">Yazdırılan rapora ve indirilen dosyaya eklenir.</label>
           <textarea id="pNotes" class="notes-ta" placeholder="Karar, gerekçe veya ek tıbbi görüş…"></textarea>
-          <div class="notes-print" id="notesPrint"></div>
         </div>
       </details>
+
+      <section id="printNotesSection" class="notes-print-section" hidden>
+        <h2>Kurul Kararı / Açıklama</h2>
+        <div class="notes-print" id="notesPrint"></div>
+      </section>
 
       <div class="report-tools no-print">
         <button class="btn btn-o" id="exportBtn" onclick="exportJSON()" disabled>Raporu indir · JSON</button>
@@ -3411,6 +3422,7 @@ function syncNotesPrint() {
   if (ta && np) np.textContent = ta.value;
   const card = document.getElementById('notesCard');
   if (ta && card) card.classList.toggle('notes-empty', !(ta.value || '').trim());
+  document.getElementById('printNotesSection').hidden = !ta?.value.trim();
 }
 
 // ═══════════════════════════════════════════════════
@@ -4064,6 +4076,11 @@ function openReportPreview(focusPrint = false) {
   syncOutputPrivacy();
   document.getElementById('reportPreview').scrollTop = 0;
   if (focusPrint) document.getElementById('previewPrintBtn').focus();
+}
+
+function printFromPreview() {
+  document.getElementById('reportDialog').close();
+  window.print();
 }
 
 function copyFeedback(message, type) {
