@@ -52,13 +52,13 @@ function buildPdfReport() {
   const patientLines = Object.entries(labels)
     .filter(([id]) => patient[id]?.trim())
     .map(([id, label]) => label + ': ' + wrapPdfText(patient[id]));
-  const header = ['Tanı / branş', 'Girilen oran ve dönüşüm', 'TVE']
+  const header = ['Sıra · Tanı / branş', 'Girilen oran ve dönüşüm', 'TVE']
     .map(text => ({text, bold:true, fillColor:'#eaf0f8'}));
-  const rows = result.items.map(item => {
+  const rows = result.items.map((item, index) => {
     const record = selections[item.id];
     const side = item.side ? (item.side === 'L' ? ' · Sol' : ' · Sağ') : '';
     return [
-      {stack:[{text:wrapPdfText(record.name, 20) + side, bold:true}, {text:record.branch, fontSize:8, color:'#475569'}]},
+      {stack:[{text:(index + 1) + '. ' + wrapPdfText(record.name, 20) + side, bold:true}, {text:record.branch, fontSize:8, color:'#475569'}]},
       chainSteps(item.rt, item.rp).map(step => step.l + ' ' + percent(step.p)).join(' → '),
       {text:percent(item.wp), alignment:'right'},
     ];
@@ -66,7 +66,10 @@ function buildPdfReport() {
   const steps = result.steps.map((step, index) =>
     (index + 1) + '. TVE ' + percent(step.rate) + ' × kalan ' + percent(step.remaining)
     + ' = ' + formatPercent(step.contribution) + ' puan katkı · Birleşik ' + percent(step.cumulative));
-  const checks = outputPreferences.hideIdentity ? '' : document.getElementById('reportChecks').textContent;
+  const checks = document.getElementById('reportChecks').textContent;
+  const warningText = checks && outputPreferences.hideIdentity
+    ? 'Hesaplama için kontrol uyarısı var. Ayrıntıları uygulamada inceleyin.'
+    : checks;
   const notes = patient.pNotes.trim();
   return {
     info:{title:'Balthazard Engel Oranı Hesaplama Raporu'},
@@ -88,7 +91,7 @@ function buildPdfReport() {
       {text:'Hesaplanan ' + percent(result.raw) + ' · 65+ yaş eki öncesi ' + percent(result.base)
         + (result.ageApplied ? ' · Yaş eki +' + formatPercent(result.ageContribution) + ' puan' : ''), style:'note'},
       ...(outputPreferences.hideIdentity ? [{text:'Hasta bilgileri ve serbest açıklamalar çıkarıldı.', style:'note'}] : patientLines),
-      ...(checks ? [{text:checks, style:'note'}] : []),
+      ...(warningText ? [{text:warningText, style:'note'}] : []),
       {text:'Seçilen tanılar ve oranlar', style:'heading', headlineLevel:1},
       {layout:'lightHorizontalLines', table:{headerRows:1, keepWithHeaderRows:1, widths:[210, '*', 48], body:[header, ...rows]}},
       {text:'Hesaplama adımları', style:'heading', headlineLevel:1},

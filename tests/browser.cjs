@@ -631,6 +631,12 @@ const server = http.createServer((request, response) => {
     await page.locator('#previewPrintBtn').click();
     await page.pdf({preferCSSPageSize:true, path:path.join(output,'long-mobile-private.pdf')});
     await page.locator('#printBtn').click();
+    await page.evaluate(() => {
+      document.getElementById('reportChecks').textContent = 'TEST_PRIVATE_WARNING';
+    });
+    const privateDefinition = await page.evaluate(() => JSON.stringify(buildPdfReport()));
+    assert.match(privateDefinition, /kontrol uyarısı var/);
+    assert.doesNotMatch(privateDefinition, /TEST_PRIVATE_WARNING/);
     const privatePdfEvent = page.waitForEvent('download', {timeout:15000});
     await page.locator('#downloadPdfBtn').click();
     await (await privatePdfEvent).saveAs(path.join(output,'direct-long-private.pdf'));
