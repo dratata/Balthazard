@@ -58,7 +58,7 @@ function buildPdfReport() {
     const record = selections[item.id];
     const side = item.side ? (item.side === 'L' ? ' · Sol' : ' · Sağ') : '';
     return [
-      {stack:[{text:(index + 1) + '. ' + wrapPdfText(record.name, 20) + side, bold:true}, {text:record.branch, fontSize:8, color:'#475569'}]},
+      {stack:[{text:(index + 1) + '. ' + wrapPdfText(record.name, 20) + side, bold:true, id:'entry-' + index, linkToDestination:'step-' + index, color:'#214b82'}, {text:record.branch, fontSize:8, color:'#475569'}]},
       chainSteps(item.rt, item.rp).map(step => step.l + ' ' + percent(step.p)).join(' → '),
       {text:percent(item.wp), alignment:'right'},
     ];
@@ -87,15 +87,16 @@ function buildPdfReport() {
       node.headlineLevel === 1 && container.getFollowingNodesOnPage().length === 0,
     content:[
       {text:'Balthazard Engel Oranı Hesaplama Raporu', style:'title'},
-      {text:'Birleşik oran ' + percent(result.final), fontSize:21, bold:true},
+      {text:'Yuvarlanmış birleşik oran ' + percent(result.final), fontSize:21, bold:true},
       {text:'Hesaplanan ' + percent(result.raw) + ' · 65+ yaş eki öncesi ' + percent(result.base)
         + (result.ageApplied ? ' · Yaş eki +' + formatPercent(result.ageContribution) + ' puan' : ''), style:'note'},
       ...(outputPreferences.hideIdentity ? [{text:'Hasta bilgileri ve serbest açıklamalar çıkarıldı.', style:'note'}] : patientLines),
       ...(warningText ? [{text:warningText, style:'note'}] : []),
+      ...(rows.length > 1 ? [{text:'Tanı adına dokunarak hesap adımına, adıma dokunarak tanıya dönebilirsiniz.', style:'note'}] : []),
       {text:'Seçilen tanılar ve oranlar', style:'heading', headlineLevel:1},
       {layout:'lightHorizontalLines', table:{headerRows:1, keepWithHeaderRows:1, widths:[210, '*', 48], body:[header, ...rows]}},
       {text:'Hesaplama adımları', style:'heading', headlineLevel:1},
-      ...steps.map(text => ({text, margin:[0, 0, 0, 4]})),
+      ...steps.map((text, index) => ({text, id:'step-' + index, linkToDestination:'entry-' + index, margin:[0, 0, 0, 4]})),
       ...(notes ? [{text:'Kurul notu / açıklama', style:'heading', headlineLevel:1}, {text:wrapPdfText(notes)}] : []),
     ],
   };

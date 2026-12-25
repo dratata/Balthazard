@@ -1,7 +1,7 @@
 'use strict';
 
 // Bump the version whenever a shell asset changes. Reports are never cached here.
-const CACHE = 'balthazard-shell-v20';
+const CACHE = 'balthazard-shell-v21';
 const ASSETS = ['index.html', 'app.css', 'app-ui.js', 'calculator.js', 'workspace.js', 'report-pdf.js', 'pdfmake.min.js', 'vfs_fonts.js', 'manifest.webmanifest', 'icon.svg'];
 const assetURLs = ASSETS.map(asset => new URL(asset, self.registration.scope).href);
 

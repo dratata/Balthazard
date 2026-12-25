@@ -4061,7 +4061,7 @@ function reportText(result = computeResult()) {
   ].join('\n');
 }
 
-function openReportPreview(focusPrint = false) {
+function openReportPreview(focusDownload = false) {
   const checks = [];
   const date = document.getElementById('pDate').value;
   const birth = document.getElementById('pDOB').value;
@@ -4076,7 +4076,7 @@ function openReportPreview(focusPrint = false) {
   document.getElementById('reportDialog').showModal();
   syncOutputPrivacy();
   document.getElementById('reportPreview').scrollTop = 0;
-  if (focusPrint) document.getElementById('previewPrintBtn').focus();
+  if (focusDownload) document.getElementById('downloadPdfBtn').focus();
 }
 
 function printFromPreview() {
